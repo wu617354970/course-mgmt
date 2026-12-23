@@ -38,7 +38,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class LessonService {
@@ -77,6 +79,12 @@ public class LessonService {
 
     public PageResult<LessonView> list(CurrentUser user, Long clazzId, Long teacherId, Long studentId,
                                        LocalDate from, LocalDate to, String status, int offset, int limit) {
+        return list(user, clazzId, teacherId, studentId, null, from, to, status, offset, limit);
+    }
+
+    public PageResult<LessonView> list(CurrentUser user, Long clazzId, Long teacherId, Long studentId,
+                                       Long courseTypeId, LocalDate from, LocalDate to, String status,
+                                       int offset, int limit) {
         Long tId = teacherId;
         Long sId = studentId;
         if (user.isTeacher()) {
@@ -84,11 +92,12 @@ public class LessonService {
         } else if (user.isStudent()) {
             sId = user.getStudentId();
         }
-        if (clazzId != null) {
+        // 学员课表已按本人范围过滤；离班后的历史课次仍允许按班级筛选
+        if (clazzId != null && !user.isStudent()) {
             permissionService.requireClazzVisible(user, clazzId);
         }
-        List<LessonView> data = lessonMapper.list(clazzId, tId, null, from, to, status, sId, offset, limit);
-        long total = lessonMapper.count(clazzId, tId, null, from, to, status, sId);
+        List<LessonView> data = lessonMapper.list(clazzId, tId, courseTypeId, from, to, status, sId, offset, limit);
+        long total = lessonMapper.count(clazzId, tId, courseTypeId, from, to, status, sId);
         return PageResult.of(offset, limit, total, data);
     }
 
@@ -307,6 +316,75 @@ public class LessonService {
         log.setTargetId(lesson.getId());
         log.setDetail("取消课次并冲正 " + reversed + " 条已扣课时的到课记录");
         operationLogMapper.insert(log);
+    }
+
+    /**
+     * 删除排错的课次：先把已扣课时加回，再清掉考勤、请假、凭证和本课次流水，最后删课次。
+     * 取消课次仍保留历史；删除用于录入手误，列表里不再出现。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void delete(Long id, CurrentUser user) {
+        Lesson lesson = get(id);
+        List<Attendance> attendances = attendanceMapper.listByLesson(id);
+        List<HourLedger> ledgers = ledgerMapper.listByLesson(id);
+        Set<String> touched = new HashSet<String>();
+
+        for (Attendance a : attendances) {
+            // 补课课次删掉后，已核销凭证要恢复成未使用
+            if (makeupCreditService.findByUsedLesson(a.getStudentId(), id) != null) {
+                makeupCreditService.reopenByUsedLesson(id, "补课课次已删除，凭证恢复未使用");
+            }
+            if (!"PRESENT".equals(a.getStatus())) {
+                continue;
+            }
+            if ("CANCELLED".equals(lesson.getStatus())) {
+                continue;
+            }
+            long consumed = attendanceMapper.countConsumeLedger(id, a.getStudentId());
+            if (consumed <= 0) {
+                continue;
+            }
+            courseHoursService.applyDelta(
+                    a.getStudentId(), lesson.getCourseTypeId(), lesson.getDeductHours(), false);
+            touched.add(a.getStudentId() + ":" + lesson.getCourseTypeId());
+        }
+
+        for (HourLedger row : ledgers) {
+            if (row.getStudentId() != null && row.getCourseTypeId() != null) {
+                touched.add(row.getStudentId() + ":" + row.getCourseTypeId());
+            }
+        }
+
+        makeupCreditService.deleteBySourceLesson(id);
+        leaveRequestMapper.deleteByLessonId(id);
+        attendanceMapper.deleteByLesson(id);
+        ledgerMapper.deleteByLesson(id);
+        lessonMapper.deleteById(id);
+
+        for (String key : touched) {
+            String[] parts = key.split(":");
+            recomputeLedgerBalances(Long.valueOf(parts[0]), Long.valueOf(parts[1]));
+        }
+
+        OperationLog log = new OperationLog();
+        log.setUserId(user.getUserId());
+        log.setAction("DELETE_LESSON");
+        log.setTargetType("LESSON");
+        log.setTargetId(id);
+        log.setDetail("删除课次#" + id + "，日期 " + lesson.getLessonDate()
+                + " " + lesson.getStartTime() + "-" + lesson.getEndTime());
+        operationLogMapper.insert(log);
+    }
+
+    /** 删掉本课次流水后，按剩余流水重算余额快照，避免后续流水对不上 */
+    private void recomputeLedgerBalances(Long studentId, Long courseTypeId) {
+        List<HourLedger> rows = ledgerMapper.listByStudentCourse(studentId, courseTypeId);
+        BigDecimal run = BigDecimal.ZERO;
+        for (HourLedger item : rows) {
+            BigDecimal change = item.getChangeHours() == null ? BigDecimal.ZERO : item.getChangeHours();
+            run = run.add(change);
+            ledgerMapper.updateBalanceAfter(item.getId(), run);
+        }
     }
 
     /** 应到名单 + 已有考勤 + 请假状态 */

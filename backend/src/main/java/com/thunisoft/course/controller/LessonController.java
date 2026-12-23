@@ -36,25 +36,29 @@ public class LessonController {
             @RequestParam(required = false) Long clazzId,
             @RequestParam(required = false) Long teacherId,
             @RequestParam(required = false) Long studentId,
+            @RequestParam(required = false) Long courseTypeId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(defaultValue = "20") int limit) {
-        return lessonService.list(UserContext.require(), clazzId, teacherId, studentId, from, to, status,
+        return lessonService.list(UserContext.require(), clazzId, teacherId, studentId, courseTypeId, from, to, status,
                 offset, Math.min(limit, 200));
     }
 
     /** 老师/学员「我的课表」 */
     @GetMapping("/my/lessons")
     public PageResult<LessonView> myLessons(
+            @RequestParam(required = false) Long clazzId,
+            @RequestParam(required = false) Long teacherId,
+            @RequestParam(required = false) Long courseTypeId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @RequestParam(required = false) String status,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(defaultValue = "20") int limit) {
         CurrentUser u = UserContext.require();
-        return lessonService.list(u, null, null, null, from, to, status, offset, Math.min(limit, 200));
+        return lessonService.list(u, clazzId, teacherId, null, courseTypeId, from, to, status, offset, Math.min(limit, 200));
     }
 
     @GetMapping("/lessons/{id}")
@@ -72,6 +76,14 @@ public class LessonController {
     @RequireRole({"ADMIN"})
     public LessonView patch(@PathVariable Long id, @RequestBody PatchLessonReq req) {
         return lessonService.patch(id, req, UserContext.require());
+    }
+
+    /** 排错或录错的课次可直接删除，已扣课时会先加回 */
+    @DeleteMapping("/lessons/{id}")
+    @RequireRole({"ADMIN"})
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        lessonService.delete(id, UserContext.require());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/lessons/{id}/roster")

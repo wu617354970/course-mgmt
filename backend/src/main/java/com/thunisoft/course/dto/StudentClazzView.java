@@ -15,6 +15,7 @@ public class StudentClazzView {
     /** 授课老师所属公司 */
     private String teacherCompany;
     private BigDecimal deductHours;
+    private Long courseTypeId;
     private String courseTypeName;
     private LocalDateTime joinedAt;
 }

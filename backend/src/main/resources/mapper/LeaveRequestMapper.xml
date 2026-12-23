@@ -30,9 +30,46 @@
     <where>
       <if test="studentId != null">AND lr.student_id = #{studentId}</if>
       <if test="teacherId != null">
-        AND EXISTS (
-          SELECT 1 FROM clazz_student cs JOIN clazz c2 ON c2.id = cs.clazz_id
-          WHERE cs.student_id = lr.student_id AND cs.left_at IS NULL AND c2.teacher_id = #{teacherId}
+        <!-- 老师只能看到自己被排课的请假：单课次看课次老师，范围请假看区间内课次老师 -->
+        AND (
+          (
+            lr.lesson_id IS NOT NULL
+            AND EXISTS (
+              SELECT 1 FROM lesson lt
+              WHERE lt.id = lr.lesson_id AND lt.teacher_id = #{teacherId}
+            )
+          )
+          OR (
+            lr.lesson_id IS NULL
+            AND EXISTS (
+              SELECT 1 FROM lesson lt
+              WHERE lt.clazz_id = lr.clazz_id
+                AND lt.lesson_date BETWEEN lr.start_date AND lr.end_date
+                AND lt.status &lt;&gt; 'CANCELLED'
+                AND lt.teacher_id = #{teacherId}
+            )
+          )
+          OR (
+            lr.lesson_id IS NOT NULL
+            AND NOT EXISTS (SELECT 1 FROM lesson lt WHERE lt.id = lr.lesson_id)
+            AND EXISTS (
+              SELECT 1 FROM clazz ct
+              WHERE ct.id = lr.clazz_id AND ct.teacher_id = #{teacherId}
+            )
+          )
+          OR (
+            lr.lesson_id IS NULL
+            AND NOT EXISTS (
+              SELECT 1 FROM lesson lt
+              WHERE lt.clazz_id = lr.clazz_id
+                AND lt.lesson_date BETWEEN lr.start_date AND lr.end_date
+                AND lt.status &lt;&gt; 'CANCELLED'
+            )
+            AND EXISTS (
+              SELECT 1 FROM clazz ct
+              WHERE ct.id = lr.clazz_id AND ct.teacher_id = #{teacherId}
+            )
+          )
         )
       </if>
       <if test="status != null and status != ''">AND lr.status = #{status}</if>
@@ -73,4 +110,8 @@
       AND status = 'APPROVED'
       AND #{date} BETWEEN start_date AND end_date
   </select>
+
+  <delete id="deleteByLessonId">
+    DELETE FROM leave_request WHERE lesson_id = #{lessonId}
+  </delete>
 </mapper>

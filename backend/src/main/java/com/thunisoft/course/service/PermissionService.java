@@ -3,9 +3,11 @@ package com.thunisoft.course.service;
 
 import com.thunisoft.course.common.BizException;
 import com.thunisoft.course.entity.Clazz;
+import com.thunisoft.course.entity.LeaveRequest;
 import com.thunisoft.course.entity.Lesson;
 import com.thunisoft.course.mapper.ClazzMapper;
 import com.thunisoft.course.mapper.ClazzStudentMapper;
+import com.thunisoft.course.mapper.LessonMapper;
 import com.thunisoft.course.security.CurrentUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,8 @@ public class PermissionService {
     private ClazzStudentMapper clazzStudentMapper;
     @Autowired
     private ClazzMapper clazzMapper;
+    @Autowired
+    private LessonMapper lessonMapper;
 
     public Set<Long> studentClazzIds(Long studentId) {
         List<Long> ids = clazzStudentMapper.listClazzIdsByStudent(studentId);
@@ -32,6 +36,43 @@ public class PermissionService {
     public Set<Long> teacherClazzIds(Long teacherId) {
         List<Long> ids = clazzStudentMapper.listClazzIdsByTeacher(teacherId);
         return new HashSet<>(ids);
+    }
+
+    /**
+     * 请假审批范围：只有被排课的老师可以处理。
+     * 单课次看 lesson.teacher_id；范围请假看区间内未取消课次的授课老师。
+     */
+    public boolean teacherCanReviewLeave(Long teacherId, LeaveRequest lr) {
+        if (teacherId == null || lr == null) {
+            return false;
+        }
+        if (lr.getLessonId() != null) {
+            Lesson lesson = lessonMapper.findById(lr.getLessonId());
+            if (lesson != null) {
+                return teacherId.equals(lesson.getTeacherId());
+            }
+            return clazzTeacherMatches(teacherId, lr.getClazzId());
+        }
+        List<Lesson> rangeLessons = lessonMapper.listForStudentRange(
+                lr.getStudentId(), lr.getClazzId(), lr.getStartDate(), lr.getEndDate());
+        if (rangeLessons != null && !rangeLessons.isEmpty()) {
+            for (Lesson lesson : rangeLessons) {
+                if (teacherId.equals(lesson.getTeacherId())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        return clazzTeacherMatches(teacherId, lr.getClazzId());
+    }
+
+    /** 课次缺失时退回班级默认授课老师 */
+    private boolean clazzTeacherMatches(Long teacherId, Long clazzId) {
+        if (clazzId == null) {
+            return false;
+        }
+        Clazz clazz = clazzMapper.findById(clazzId);
+        return clazz != null && teacherId.equals(clazz.getTeacherId());
     }
 
     /** 该学员是否在某老师的班（在班） */

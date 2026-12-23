@@ -1,0 +1,29 @@
+/**
+ * @file Leaves.css
+ * @version 1.0.0
+ * @author wuwg <wuwg@thunisoft.com>
+ * @createTime 2026-12-23
+ * @copyright thunisoft fd
+ * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
+ * @description 老师请假审批页筛选栏与状态文字样式
+ * @updateTime 2026-12-23
+ */
+.fd-teacher-leaves__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.fd-teacher-leaves__status {
+  width: 140px;
+  margin-right: 8px;
+}
+
+.fd-teacher-leaves__lesson-tag {
+  margin-left: 6px;
+}
+
+.fd-teacher-leaves__done {
+  color: var(--text-3);
+  font-size: 12px;
+}

@@ -1,0 +1,34 @@
+/**
+ * @file Lessons.css
+ * @version 1.0.0
+ * @author wuwg <wuwg@thunisoft.com>
+ * @createTime 2026-12-23
+ * @copyright thunisoft fd
+ * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
+ * @description 学员我的课表筛选栏布局
+ * @updateTime 2026-12-23
+ */
+.fd-student-lessons__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.fd-student-lessons__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.fd-student-lessons__select {
+  width: 140px;
+}
+
+.fd-student-lessons__select--clazz {
+  width: 160px;
+}
+
+.fd-student-lessons__select--teacher {
+  width: 180px;
+}

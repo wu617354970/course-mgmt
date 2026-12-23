@@ -6,10 +6,12 @@ import com.thunisoft.course.common.PageResult;
 import com.thunisoft.course.dto.LeaveCreateReq;
 import com.thunisoft.course.dto.LeaveView;
 import com.thunisoft.course.entity.Attendance;
+import com.thunisoft.course.entity.HourLedger;
 import com.thunisoft.course.entity.Lesson;
 import com.thunisoft.course.entity.LeaveRequest;
 import com.thunisoft.course.entity.OperationLog;
 import com.thunisoft.course.mapper.AttendanceMapper;
+import com.thunisoft.course.mapper.HourLedgerMapper;
 import com.thunisoft.course.mapper.LessonMapper;
 import com.thunisoft.course.mapper.LeaveRequestMapper;
 import com.thunisoft.course.mapper.OperationLogMapper;
@@ -19,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -39,8 +42,12 @@ public class LeaveService {
     private PermissionService permissionService;
     @Autowired
     private MakeupCreditService makeupCreditService;
+    @Autowired
+    private CourseHoursService courseHoursService;
+    @Autowired
+    private HourLedgerMapper ledgerMapper;
 
-    /** 学员提交请假（D09 防重 / 4.2.5 已到课不得请假） */
+    /** 学员提交请假（D09 防重）。点名后仍允许补请假，审批通过时再冲正课时。 */
     @Transactional(rollbackFor = Exception.class)
     public LeaveView submit(LeaveCreateReq req) {
         CurrentUser user = UserContext.require();
@@ -59,10 +66,6 @@ public class LeaveService {
             }
             if ("CANCELLED".equals(lesson.getStatus())) {
                 throw BizException.conflict("LESSON_CANCELLED", "课次已取消，无需请假");
-            }
-            Attendance a = attendanceMapper.findByLessonAndStudent(lesson.getId(), studentId);
-            if (a != null && "PRESENT".equals(a.getStatus())) {
-                throw BizException.conflict("LEAVE_CONFLICT_ATTENDED", "该课次您已到课并扣课时，不能再请假");
             }
             requireOnRoster(studentId, lesson);
             start = req.getStartDate() != null ? req.getStartDate() : lesson.getLessonDate();
@@ -107,8 +110,18 @@ public class LeaveService {
 
     public PageResult<LeaveView> list(String status, int offset, int limit) {
         CurrentUser user = UserContext.require();
-        Long studentId = user.isStudent() ? user.getStudentId() : null;
-        Long teacherId = user.isTeacher() ? user.getTeacherId() : null;
+        Long studentId = null;
+        Long teacherId = null;
+        if (user.isStudent()) {
+            studentId = user.getStudentId();
+        } else if (user.isTeacher()) {
+            if (user.getTeacherId() == null) {
+                throw BizException.forbidden("FORBIDDEN", "老师账号未绑定授课身份");
+            }
+            teacherId = user.getTeacherId();
+        } else if (!user.isAdmin()) {
+            throw BizException.forbidden("FORBIDDEN", "无权查看请假列表");
+        }
         List<LeaveView> data = leaveRequestMapper.list(studentId, teacherId, status, offset, limit);
         long total = leaveRequestMapper.count(studentId, teacherId, status);
         return PageResult.of(offset, limit, total, data);
@@ -126,7 +139,7 @@ public class LeaveService {
 
     /**
      * 审批 / 改判（D07 + D15）：
-     * - PENDING：老师（本班）或管理员可审，乐观条件更新，0 行 -> 409
+     * - PENDING：被排课老师或管理员可审，乐观条件更新，0 行 -> 409
      * - 非 PENDING：仅 ADMIN 改判，改动记 operation_log
      */
     private LeaveView review(Long id, String target, String remark) {
@@ -140,22 +153,13 @@ public class LeaveService {
         if (isOverride && !user.isAdmin()) {
             throw BizException.conflict("LEAVE_ALREADY_HANDLED", "该请假已被处理");
         }
-        if (!user.isAdmin() && !permissionService.teacherCoversStudent(user.getTeacherId(), lr.getStudentId())) {
-            throw BizException.forbidden("FORBIDDEN", "只能审批本班学员的请假");
+        if (!user.isAdmin()
+                && (!user.isTeacher()
+                || !permissionService.teacherCanReviewLeave(user.getTeacherId(), lr))) {
+            throw BizException.forbidden("FORBIDDEN", "只能审批本人排课课次的请假");
         }
         if (from.equals(target)) {
             throw BizException.conflict("LEAVE_ALREADY_HANDLED", "该请假已是目标状态");
-        }
-
-        // 先做副作用预校验（D15：已到课不得通过请假）
-        if ("APPROVED".equals(target)) {
-            for (Lesson l : affectedLessons(lr)) {
-                Attendance a = attendanceMapper.findByLessonAndStudent(l.getId(), lr.getStudentId());
-                if (a != null && "PRESENT".equals(a.getStatus())) {
-                    throw BizException.conflict("LEAVE_CONFLICT_ATTENDED",
-                            "课次#" + l.getId() + " 学员已到课并扣课时，请先改点名再审批请假");
-                }
-            }
         }
 
         int rows = leaveRequestMapper.updateStatus(id, from, target, user.getUserId(), remark);
@@ -195,7 +199,7 @@ public class LeaveService {
         return list;
     }
 
-    /** 通过：写/更新考勤为 LEAVE，不写任何扣减流水（4.3.3）；同时生成待补课时凭证（D33） */
+    /** 通过：写/更新考勤为 LEAVE；若此前已到课则先冲正课时；同时生成待补课时凭证（D33） */
     private void applyLeave(LeaveRequest lr, CurrentUser user) {
         for (Lesson l : affectedLessons(lr)) {
             if ("CANCELLED".equals(l.getStatus())) {
@@ -213,7 +217,10 @@ public class LeaveService {
                 na.setMarkedBy(user.getUserId());
                 na.setMarkedAt(LocalDateTime.now());
                 attendanceMapper.insert(na);
-            } else if (!"PRESENT".equals(a.getStatus())) {
+            } else if ("PRESENT".equals(a.getStatus())) {
+                // 点名后补请假：先把已扣课时加回，再改成请假
+                reversePresentForLeave(l, a, user);
+            } else if (!"LEAVE".equals(a.getStatus())) {
                 attendanceMapper.updateStatus(a.getId(), "LEAVE", user.getUserId(), LocalDateTime.now());
             }
             // D33：这一节课不能白白消失，挂一张可核销的待补课时（幂等）
@@ -232,6 +239,12 @@ public class LeaveService {
             if (a == null || !"LEAVE".equals(a.getStatus())) {
                 continue;
             }
+            long leaveReversal = ledgerMapper.countLeaveReversal(l.getId(), lr.getStudentId());
+            if (leaveReversal > 0) {
+                // 补请假曾把到课改成请假并冲正，驳回后恢复到课并重新扣课时
+                restorePresentAfterLeaveReject(l, a, user);
+                continue;
+            }
             long consumed = attendanceMapper.countConsumeLedger(l.getId(), lr.getStudentId());
             if (consumed == 0) {
                 attendanceMapper.deleteById(a.getId());
@@ -244,5 +257,56 @@ public class LeaveService {
         if (!permissionService.isStudentOnLesson(studentId, lesson)) {
             throw BizException.badRequest("NOT_IN_ROSTER", "你不在该课次的应到名单内，无法请假");
         }
+    }
+
+    /** 已到课补请假：冲正课时并改考勤为 LEAVE */
+    private void reversePresentForLeave(Lesson lesson, Attendance attendance, CurrentUser user) {
+        Attendance locked = attendanceMapper.findByIdForUpdate(attendance.getId());
+        if (locked == null || !"PRESENT".equals(locked.getStatus())) {
+            throw BizException.conflict("ATTENDANCE_STATE_LOST", "考勤状态已变化，请刷新后重试");
+        }
+        if (attendanceMapper.updateStatusIfCurrent(locked.getId(), "LEAVE", "PRESENT",
+                user.getUserId(), LocalDateTime.now()) != 1) {
+            throw BizException.conflict("ATTENDANCE_STATE_LOST", "考勤状态已变化，请刷新后重试");
+        }
+        long consumed = attendanceMapper.countConsumeLedger(lesson.getId(), attendance.getStudentId());
+        if (consumed <= 0) {
+            return;
+        }
+        BigDecimal after = courseHoursService.applyDelta(
+                attendance.getStudentId(), lesson.getCourseTypeId(), lesson.getDeductHours(), false);
+        HourLedger ledger = new HourLedger();
+        ledger.setStudentId(attendance.getStudentId());
+        ledger.setCourseTypeId(lesson.getCourseTypeId());
+        ledger.setChangeHours(lesson.getDeductHours());
+        ledger.setBalanceAfter(after);
+        ledger.setType("REVERSAL");
+        ledger.setLessonId(lesson.getId());
+        ledger.setAttendanceId(attendance.getId());
+        ledger.setRemark("补请假冲正-课次#" + lesson.getId() + " 学员#" + attendance.getStudentId());
+        ledger.setOperatorId(user.getUserId());
+        ledgerMapper.insert(ledger);
+    }
+
+    /** 补请假被驳回：改回到课并重新扣课时 */
+    private void restorePresentAfterLeaveReject(Lesson lesson, Attendance attendance, CurrentUser user) {
+        if (attendanceMapper.updateStatusIfCurrent(attendance.getId(), "PRESENT", "LEAVE",
+                user.getUserId(), LocalDateTime.now()) != 1) {
+            throw BizException.conflict("ATTENDANCE_STATE_LOST", "考勤状态已变化，请刷新后重试");
+        }
+        courseHoursService.assertUsable(attendance.getStudentId(), lesson.getCourseTypeId());
+        BigDecimal after = courseHoursService.applyDelta(
+                attendance.getStudentId(), lesson.getCourseTypeId(), lesson.getDeductHours().negate(), false);
+        HourLedger ledger = new HourLedger();
+        ledger.setStudentId(attendance.getStudentId());
+        ledger.setCourseTypeId(lesson.getCourseTypeId());
+        ledger.setChangeHours(lesson.getDeductHours().negate());
+        ledger.setBalanceAfter(after);
+        ledger.setType("CONSUME");
+        ledger.setLessonId(lesson.getId());
+        ledger.setAttendanceId(attendance.getId());
+        ledger.setRemark("补请假驳回重新扣课时-课次#" + lesson.getId());
+        ledger.setOperatorId(user.getUserId());
+        ledgerMapper.insert(ledger);
     }
 }

@@ -30,6 +30,14 @@ public interface HourLedgerMapper {
 
     long countByLesson(@Param("lessonId") Long lessonId, @Param("excludeId") Long excludeId);
 
+    /** 某课次关联的全部流水，删除课次前用来冲正和重算余额 */
+    List<HourLedger> listByLesson(@Param("lessonId") Long lessonId);
+
+    int deleteByLesson(@Param("lessonId") Long lessonId);
+
+    /** 点名后补请假写下的冲正流水条数，驳回时用来判断要不要改回到课 */
+    long countLeaveReversal(@Param("lessonId") Long lessonId, @Param("studentId") Long studentId);
+
     long countByStudentLesson(@Param("studentId") Long studentId,
                               @Param("lessonId") Long lessonId,
                               @Param("excludeId") Long excludeId);

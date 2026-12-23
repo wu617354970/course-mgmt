@@ -31,6 +31,9 @@ public interface AttendanceMapper {
 
     int deleteById(@Param("id") Long id);
 
+    /** 删除课次时清掉该课次全部考勤 */
+    int deleteByLesson(@Param("lessonId") Long lessonId);
+
     int countByLesson(@Param("lessonId") Long lessonId);
 
     long countConsumeLedger(@Param("lessonId") Long lessonId, @Param("studentId") Long studentId);

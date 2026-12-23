@@ -36,4 +36,7 @@ public interface LeaveRequestMapper {
 
     /** 某学员某天是否已有已通过的请假（roster 展示用） */
     long countApprovedCovering(@Param("studentId") Long studentId, @Param("date") LocalDate date);
+
+    /** 删除课次时清掉挂在该课次上的请假单 */
+    int deleteByLessonId(@Param("lessonId") Long lessonId);
 }

@@ -73,6 +73,7 @@
            t.name AS teacher_name,
            t.company AS teacher_company,
            COALESCE(c.deduct_hours, ct.deduct_hours) AS deduct_hours,
+           c.course_type_id AS course_type_id,
            ct.name AS course_type_name,
            cs.joined_at AS joined_at
     FROM clazz_student cs

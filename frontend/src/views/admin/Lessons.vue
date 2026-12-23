@@ -43,12 +43,17 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="220">
+      <el-table-column label="操作" width="260">
         <template #default="{ row }">
           <el-button link type="primary" :disabled="row.status === 'CANCELLED'" @click="openEdit(row)">改期</el-button>
           <el-popconfirm v-if="row.status !== 'CANCELLED'" title="取消将自动冲正已扣课时，确认？"
                          @confirm="cancel(row)">
             <template #reference><el-button link type="danger">取消</el-button></template>
+          </el-popconfirm>
+          <!-- 排错或录错时直接删掉，列表不再保留这条课次 -->
+          <el-popconfirm title="删除后课次会从课表移除，已扣课时会加回，确认？"
+                         @confirm="removeLesson(row)">
+            <template #reference><el-button link type="danger">删除</el-button></template>
           </el-popconfirm>
         </template>
       </el-table-column>
@@ -282,6 +287,11 @@ async function saveEdit() {
 async function cancel(row: any) {
   await lessonApi.patch(row.id, { status: 'CANCELLED' })
   ElMessage.success('已取消并冲正')
+  load()
+}
+async function removeLesson(row: any) {
+  await lessonApi.remove(row.id)
+  ElMessage.success('已删除课次')
   load()
 }
 onMounted(async () => {

@@ -43,4 +43,7 @@ public interface MakeupCreditMapper {
     int voidOpenByStudentAndCourse(@Param("studentId") Long studentId,
                                    @Param("courseTypeId") Long courseTypeId,
                                    @Param("remark") String remark);
+
+    /** 删除课次时清掉以来源课次挂出的凭证 */
+    int deleteBySourceLesson(@Param("lessonId") Long lessonId);
 }

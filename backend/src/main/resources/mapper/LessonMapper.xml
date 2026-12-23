@@ -112,7 +112,7 @@
   <select id="listForStudentRange" resultType="com.thunisoft.course.entity.Lesson">
     SELECT l.* FROM lesson l
     WHERE l.lesson_date BETWEEN #{from} AND #{to}
-      AND l.status = 'SCHEDULED'
+      AND l.status &lt;&gt; 'CANCELLED'
       AND IFNULL(l.source, 'CLASS') &lt;&gt; 'MANUAL'
       <if test="clazzId != null">AND l.clazz_id = #{clazzId}</if>
       AND EXISTS (

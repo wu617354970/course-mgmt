@@ -275,8 +275,8 @@ def main():
     # ---------- 6. 请假 ----------
     st, lv = api("POST", "/leave-requests", {"lessonId": lesson_a, "reason": "自测：已到课再请假"},
                  token=s_new_token)
-    check("15a 已 PRESENT 的课次请假被拒 409",
-          st == 409 and (lv or {}).get("code") == "LEAVE_CONFLICT_ATTENDED", (st, lv))
+    check("15a 已 PRESENT 的课次仍可提交补请假",
+          st == 200 and lv and lv.get("status") == "PENDING", (st, lv))
 
     st, lv2 = api("POST", "/leave-requests", {"lessonId": lesson_b, "reason": "自测：未点名请假"},
                   token=s_new_token)

@@ -1,6 +1,6 @@
 <template>
   <div class="page fd-page">
-  <PageHeader title="我的请假" subtitle="按课次或按日期区间提交，审批通过后不扣课时" />
+  <PageHeader title="我的请假" subtitle="未点名或老师已点名的课次都可以请假，审批通过后不扣课时" />
 
   <div class="fd-stack">
     <el-card>
@@ -13,9 +13,9 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item v-if="mode === 'LESSON'" label="选择课次">
-          <el-select v-model="form.lessonId" style="width: 100%" placeholder="未点名的课次才能请假">
+          <el-select v-model="form.lessonId" style="width: 100%" placeholder="请选择要请假的课次，已点名也可补请假">
             <el-option v-for="l in lessons" :key="l.id"
-                       :label="`${l.lessonDate} ${l.startTime} ${l.clazzName}${l.teacherCompany ? ' · ' + l.teacherCompany : ''}`" :value="l.id" />
+                       :label="lessonOptionLabel(l)" :value="l.id" />
           </el-select>
         </el-form-item>
         <el-form-item v-else label="班级">
@@ -74,8 +74,16 @@ const classes = ref<any[]>([])
 const rows = ref<any[]>([])
 const form = reactive<any>({ lessonId: null, clazzId: null, range: null, reason: '' })
 
+/** 课次下拉同时标出已点名，方便事后补请假 */
+function lessonOptionLabel(l: any) {
+  const company = l.teacherCompany ? ' · ' + l.teacherCompany : ''
+  const marked = l.status === 'DONE' ? ' · 已点名可补请假' : ''
+  return `${l.lessonDate} ${l.startTime} ${l.clazzName}${company}${marked}`
+}
 async function load() {
-  lessons.value = ((await lessonApi.my({ status: 'SCHEDULED', offset: 0, limit: 100 })) as any).data
+  const all = ((await lessonApi.my({ offset: 0, limit: 200 })) as any).data || []
+  // 已取消课次不能请假；已点名课次仍留给学员补请假
+  lessons.value = all.filter((l: any) => l.status !== 'CANCELLED')
   rows.value = ((await leaveApi.list({ offset: 0, limit: 100 })) as any).data
   const sid = user.studentId
   classes.value = sid ? ((await studentApi.classes(sid)) as any) : []

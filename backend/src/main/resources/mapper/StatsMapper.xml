@@ -31,9 +31,46 @@
   <select id="countPendingLeaves" resultType="long">
     SELECT COUNT(*) FROM leave_request lr WHERE lr.status = 'PENDING'
     <if test="teacherId != null">
-      AND EXISTS (
-        SELECT 1 FROM clazz_student cs JOIN clazz c ON c.id = cs.clazz_id
-        WHERE cs.student_id = lr.student_id AND cs.left_at IS NULL AND c.teacher_id = #{teacherId}
+      <!-- 与请假列表同一口径：只统计排给该老师的待审批单 -->
+      AND (
+        (
+          lr.lesson_id IS NOT NULL
+          AND EXISTS (
+            SELECT 1 FROM lesson lt
+            WHERE lt.id = lr.lesson_id AND lt.teacher_id = #{teacherId}
+          )
+        )
+        OR (
+          lr.lesson_id IS NULL
+          AND EXISTS (
+            SELECT 1 FROM lesson lt
+            WHERE lt.clazz_id = lr.clazz_id
+              AND lt.lesson_date BETWEEN lr.start_date AND lr.end_date
+              AND lt.status &lt;&gt; 'CANCELLED'
+              AND lt.teacher_id = #{teacherId}
+          )
+        )
+        OR (
+          lr.lesson_id IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM lesson lt WHERE lt.id = lr.lesson_id)
+          AND EXISTS (
+            SELECT 1 FROM clazz ct
+            WHERE ct.id = lr.clazz_id AND ct.teacher_id = #{teacherId}
+          )
+        )
+        OR (
+          lr.lesson_id IS NULL
+          AND NOT EXISTS (
+            SELECT 1 FROM lesson lt
+            WHERE lt.clazz_id = lr.clazz_id
+              AND lt.lesson_date BETWEEN lr.start_date AND lr.end_date
+              AND lt.status &lt;&gt; 'CANCELLED'
+          )
+          AND EXISTS (
+            SELECT 1 FROM clazz ct
+            WHERE ct.id = lr.clazz_id AND ct.teacher_id = #{teacherId}
+          )
+        )
       )
     </if>
   </select>

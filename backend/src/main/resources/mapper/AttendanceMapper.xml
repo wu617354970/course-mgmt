@@ -35,6 +35,10 @@
     DELETE FROM attendance WHERE id = #{id}
   </delete>
 
+  <delete id="deleteByLesson">
+    DELETE FROM attendance WHERE lesson_id = #{lessonId}
+  </delete>
+
   <select id="countByLesson" resultType="int">
     SELECT COUNT(*) FROM attendance WHERE lesson_id = #{lessonId}
   </select>

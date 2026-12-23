@@ -97,6 +97,12 @@ public class MakeupCreditService {
         makeupMapper.voidOpenByStudentAndCourse(studentId, courseTypeId, remark);
     }
 
+    /** 删除课次时清掉以来源课次挂出的凭证 */
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteBySourceLesson(Long lessonId) {
+        makeupMapper.deleteBySourceLesson(lessonId);
+    }
+
     public List<MakeupCreditView> list(Long studentId, String status) {
         List<MakeupCreditView> list = makeupMapper.listByStudent(studentId, status);
         for (MakeupCreditView v : list) {

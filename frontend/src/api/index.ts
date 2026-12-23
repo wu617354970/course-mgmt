@@ -67,6 +67,8 @@ export const lessonApi = {
   my: (params: any) => http.get('/my/lessons', { params }),
   batchCreate: (data: any) => http.post('/lessons/actions/batch_create', data),
   patch: (id: number, data: any) => http.patch(`/lessons/${id}`, data),
+  /** 删除排错的课次，已扣课时会先加回 */
+  remove: (id: number) => http.delete(`/lessons/${id}`),
   roster: (id: number) => http.get(`/lessons/${id}/roster`),
   attendance: (id: number, data: any) => http.post(`/lessons/${id}/attendance`, data)
 }

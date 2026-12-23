@@ -48,6 +48,22 @@
     <if test="excludeId != null">AND id &lt;&gt; #{excludeId}</if>
   </select>
 
+  <select id="listByLesson" resultType="com.thunisoft.course.entity.HourLedger">
+    SELECT * FROM hour_ledger WHERE lesson_id = #{lessonId}
+  </select>
+
+  <delete id="deleteByLesson">
+    DELETE FROM hour_ledger WHERE lesson_id = #{lessonId}
+  </delete>
+
+  <select id="countLeaveReversal" resultType="long">
+    SELECT COUNT(*) FROM hour_ledger
+    WHERE lesson_id = #{lessonId}
+      AND student_id = #{studentId}
+      AND type = 'REVERSAL'
+      AND remark LIKE '补请假冲正%'
+  </select>
+
   <select id="countByStudentLesson" resultType="long">
     SELECT COUNT(*) FROM hour_ledger
     WHERE student_id = #{studentId}

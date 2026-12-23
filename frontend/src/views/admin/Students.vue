@@ -185,6 +185,9 @@
           </template>
         </el-table-column>
         <el-table-column prop="courseTypeName" label="课程" width="110" />
+        <el-table-column label="上课日期" width="120">
+          <template #default="{ row }">{{ row.lessonDate || '-' }}</template>
+        </el-table-column>
         <el-table-column prop="changeHours" label="课时变动" width="100" />
         <el-table-column prop="balanceAfter" label="课时余额" width="100" />
         <el-table-column label="金额(元)" width="110" align="right">

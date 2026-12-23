@@ -136,4 +136,8 @@
           AND status = 'OPEN'
     </update>
 
+    <delete id="deleteBySourceLesson">
+        DELETE FROM makeup_credit WHERE source_lesson_id = #{lessonId}
+    </delete>
+
 </mapper>

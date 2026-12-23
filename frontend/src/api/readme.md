@@ -23,3 +23,5 @@
 | 超时 | 15000 ms |
 
 本地 `yarn dev` 不设置 `VITE_API_BASE`，继续走 Vite 代理。生产构建读取 `frontend/.env.production`。
+
+课次删除走 `DELETE /lessons/{id}`，仅管理员可调用。
