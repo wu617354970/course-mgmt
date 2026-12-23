@@ -6,7 +6,7 @@
  * @copyright thunisoft fd
  * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
  * @description 全站页面壳层：内容区撑满、纵向节奏、筛选栏与分页位置
- * @updateTime 2026-12-22
+ * @updateTime 2026-12-23
  */
 
 /*
@@ -34,23 +34,176 @@
 
 /*
  * 筛选栏：左侧条件、右侧主操作，窄屏自动折行。
+ * 卡片头部默认半粗字重，这里改回正文，避免占位文字发虚发粗。
  */
 .bar,
-.fd-toolbar {
+.fd-toolbar,
+.fd-admin-attendance__filters,
+.fd-student-ledgers__filters,
+.fd-student-lessons__bar,
+.fd-teacher-lessons__bar,
+.fd-teachers__bar,
+.fd-teacher-leaves__bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--sp-3);
   flex-wrap: wrap;
+  font-size: var(--fs-base);
+  font-weight: var(--fw-regular);
 }
 
 .fd-toolbar__filters,
-.bar > div:first-child {
+.bar > div:first-child,
+.fd-student-lessons__filters,
+.fd-teacher-lessons__filters,
+.fd-teachers__bar > div:first-child,
+.fd-teacher-leaves__bar > div:first-child {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
   flex-wrap: wrap;
   min-width: 0;
+}
+
+/*
+ * 日期区间本身就是输入框外壳，放进筛选栏后不能跟着撑满剩余宽度。
+ * 分隔符也改回内容宽度，起止日期才会靠在一起。
+ */
+.el-date-editor.el-input__wrapper {
+  flex: 0 0 auto;
+}
+
+.el-date-editor .el-range-separator {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0 var(--sp-1);
+}
+
+.fd-toolbar .el-date-editor--daterange,
+.fd-toolbar__filters .el-date-editor--daterange,
+.bar .el-date-editor--daterange,
+.fd-admin-attendance__filters .el-date-editor--daterange,
+.fd-student-ledgers__filters .el-date-editor--daterange,
+.fd-student-lessons__filters .el-date-editor--daterange,
+.fd-teacher-lessons__filters .el-date-editor--daterange {
+  width: var(--filter-date-w);
+  max-width: 100%;
+}
+
+.fd-toolbar__date {
+  width: var(--filter-date-w);
+  max-width: 100%;
+}
+
+/*
+ * 表单里的日期区间跟输入框一样拉满，避免弹窗里再出现一段被拉开的空白。
+ */
+.fd-form-date,
+.el-form-item .el-date-editor--daterange {
+  width: 100%;
+}
+
+.fd-toolbar__select,
+.fd-admin-attendance__select,
+.fd-student-ledgers__select,
+.fd-student-lessons__select,
+.fd-teacher-lessons__select,
+.fd-teacher-leaves__status {
+  width: var(--filter-select-w);
+}
+
+.fd-toolbar__select--wide,
+.fd-admin-attendance__select--clazz,
+.fd-student-lessons__select--clazz,
+.fd-teacher-lessons__select--clazz {
+  width: var(--filter-select-wide-w);
+}
+
+.fd-toolbar__select--teacher,
+.fd-admin-attendance__select--teacher,
+.fd-student-lessons__select--teacher {
+  width: var(--filter-teacher-w);
+}
+
+.fd-toolbar__select--company,
+.fd-admin-attendance__select--company {
+  width: var(--filter-company-w);
+}
+
+.fd-toolbar__search,
+.fd-teachers__search {
+  width: var(--filter-search-w);
+}
+
+.fd-toolbar .el-button,
+.fd-toolbar__filters .el-button,
+.bar .el-button,
+.fd-admin-attendance__filters .el-button,
+.fd-student-ledgers__filters .el-button,
+.fd-student-lessons__filters .el-button,
+.fd-teacher-lessons__filters .el-button,
+.fd-teachers__bar .el-button,
+.fd-teacher-leaves__bar .el-button {
+  height: var(--el-component-size);
+}
+
+/*
+ * 下拉默认比日期框矮 2px，筛选栏里统一到同一高度。
+ */
+.fd-toolbar .el-select__wrapper,
+.bar .el-select__wrapper,
+.fd-admin-attendance__filters .el-select__wrapper,
+.fd-student-ledgers__filters .el-select__wrapper,
+.fd-student-lessons__filters .el-select__wrapper,
+.fd-teacher-lessons__filters .el-select__wrapper,
+.fd-teachers__bar .el-select__wrapper,
+.fd-teacher-leaves__bar .el-select__wrapper {
+  min-height: var(--el-component-size);
+}
+
+/*
+ * 平板仍保持紧凑宽度并折行；只有手机才把筛选控件拉满，避免日期区间再次被拉宽。
+ */
+@media (max-width: 560px) {
+  .fd-toolbar .el-date-editor--daterange,
+  .fd-toolbar__filters .el-date-editor--daterange,
+  .bar .el-date-editor--daterange,
+  .fd-admin-attendance__filters .el-date-editor--daterange,
+  .fd-student-ledgers__filters .el-date-editor--daterange,
+  .fd-student-lessons__filters .el-date-editor--daterange,
+  .fd-teacher-lessons__filters .el-date-editor--daterange,
+  .fd-toolbar__date,
+  .fd-toolbar__select,
+  .fd-toolbar__select--wide,
+  .fd-toolbar__select--teacher,
+  .fd-toolbar__select--company,
+  .fd-toolbar__search,
+  .fd-admin-attendance__select,
+  .fd-admin-attendance__select--clazz,
+  .fd-admin-attendance__select--teacher,
+  .fd-admin-attendance__select--company,
+  .fd-student-ledgers__select,
+  .fd-student-lessons__select,
+  .fd-student-lessons__select--clazz,
+  .fd-student-lessons__select--teacher,
+  .fd-teacher-lessons__select,
+  .fd-teacher-lessons__select--clazz,
+  .fd-teacher-leaves__status,
+  .fd-teachers__search,
+  .bar .el-select,
+  .bar .el-input {
+    width: 100%;
+  }
+
+  .fd-toolbar__filters,
+  .bar > div:first-child,
+  .fd-admin-attendance__filters,
+  .fd-student-ledgers__filters,
+  .fd-student-lessons__filters,
+  .fd-teacher-lessons__filters {
+    width: 100%;
+  }
 }
 
 .pager,

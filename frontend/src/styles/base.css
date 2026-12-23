@@ -57,6 +57,20 @@ body {
   color: var(--text-1);
   background: var(--white);
 }
+
+/*
+ * 带筛选的卡片头用浅底，把查询条件和表格分开。
+ */
+.el-card__header:has(.bar),
+.el-card__header:has(.fd-toolbar),
+.el-card__header:has(.fd-admin-attendance__filters),
+.el-card__header:has(.fd-student-ledgers__filters),
+.el-card__header:has(.fd-student-lessons__bar),
+.el-card__header:has(.fd-teacher-lessons__bar),
+.el-card__header:has(.fd-teachers__bar),
+.el-card__header:has(.fd-teacher-leaves__bar) {
+  background: var(--bg-soft);
+}
 .el-card__body {
   padding: var(--sp-4) var(--sp-5);
 }

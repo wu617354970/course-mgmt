@@ -4,13 +4,13 @@
 
     <el-card>
       <template #header>
-        <div class="fd-teachers__bar">
-          <div>
+        <div class="fd-toolbar fd-teachers__bar">
+          <div class="fd-toolbar__filters">
             <!-- 查询同时匹配姓名、电话和所属公司 -->
             <el-input
               v-model="q"
               placeholder="姓名/电话/所属公司"
-              class="fd-teachers__search"
+              class="fd-toolbar__search"
               clearable
             />
             <el-button @click="load">查询</el-button>

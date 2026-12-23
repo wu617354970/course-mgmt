@@ -101,7 +101,7 @@ public class StatsService {
         m.put("netConsume", ledgerMapper.sumConsume(sid));
         m.put("attendRate", rate(present, present + absent));
         m.put("leaveRate", rate(leave, present + absent + leave));
-        List<LessonView> upcoming = lessonMapper.list(null, null, null, today, today.plusDays(14), "SCHEDULED", sid, 0, 10);
+        List<LessonView> upcoming = lessonMapper.list(null, null, null, today, today.plusDays(14), "SCHEDULED", sid, null, 0, 10);
         m.put("upcomingLessons", upcoming == null ? new ArrayList<LessonView>() : upcoming);
         return m;
     }

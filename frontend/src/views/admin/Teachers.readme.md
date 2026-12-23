@@ -6,7 +6,7 @@
 
 ## 布局
 
-页面拆成 `Teachers.vue`、`teachers.ts`、`teachers.css`。统一页头、筛选栏和表格卡片。
+页面拆成 `Teachers.vue`、`teachers.ts`、`teachers.css`。统一页头、筛选栏和表格卡片。搜索框使用全站 `fd-toolbar__search`。
 
 ## 功能
 

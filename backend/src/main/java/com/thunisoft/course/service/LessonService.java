@@ -85,6 +85,12 @@ public class LessonService {
     public PageResult<LessonView> list(CurrentUser user, Long clazzId, Long teacherId, Long studentId,
                                        Long courseTypeId, LocalDate from, LocalDate to, String status,
                                        int offset, int limit) {
+        return list(user, clazzId, teacherId, studentId, courseTypeId, from, to, status, null, offset, limit);
+    }
+
+    public PageResult<LessonView> list(CurrentUser user, Long clazzId, Long teacherId, Long studentId,
+                                       Long courseTypeId, LocalDate from, LocalDate to, String status,
+                                       String company, int offset, int limit) {
         Long tId = teacherId;
         Long sId = studentId;
         if (user.isTeacher()) {
@@ -96,8 +102,8 @@ public class LessonService {
         if (clazzId != null && !user.isStudent()) {
             permissionService.requireClazzVisible(user, clazzId);
         }
-        List<LessonView> data = lessonMapper.list(clazzId, tId, courseTypeId, from, to, status, sId, offset, limit);
-        long total = lessonMapper.count(clazzId, tId, courseTypeId, from, to, status, sId);
+        List<LessonView> data = lessonMapper.list(clazzId, tId, courseTypeId, from, to, status, sId, company, offset, limit);
+        long total = lessonMapper.count(clazzId, tId, courseTypeId, from, to, status, sId, company);
         return PageResult.of(offset, limit, total, data);
     }
 

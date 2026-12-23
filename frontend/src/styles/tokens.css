@@ -138,4 +138,12 @@
   --page-pad-x: 20px;
   --page-pad-y: 20px;
   --page-gap: 16px;
+
+  /* ---------- 筛选控件宽度：按内容收紧，避免日期区间被拉满 ---------- */
+  --filter-date-w: 268px;
+  --filter-select-w: 140px;
+  --filter-select-wide-w: 180px;
+  --filter-teacher-w: 200px;
+  --filter-company-w: 160px;
+  --filter-search-w: 220px;
 }

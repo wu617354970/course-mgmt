@@ -1,0 +1,25 @@
+/**
+ * @file Attendance.css
+ * @version 1.0.0
+ * @author wuwg <wuwg@thunisoft.com>
+ * @createTime 2026-12-23
+ * @copyright thunisoft fd
+ * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
+ * @description 管理员代点名筛选栏、分页和请假锁定样式
+ * @updateTime 2026-12-23
+ */
+.fd-admin-attendance__pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.fd-admin-attendance__warn {
+  margin-bottom: 12px;
+}
+
+.fd-admin-attendance__leave {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

@@ -5,9 +5,15 @@
  * @createTime 2026-12-23
  * @copyright thunisoft fd
  * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
- * @description 学员课时流水时间与变动金额样式
+ * @description 学员课时流水筛选、分页与金额样式
  * @updateTime 2026-12-23
  */
+.fd-student-ledgers__pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
 .fd-student-ledgers__time {
   color: var(--text-2);
 }

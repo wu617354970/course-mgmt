@@ -9,6 +9,12 @@
       <if test="from != null">AND l.lesson_date &gt;= #{from}</if>
       <if test="to != null">AND l.lesson_date &lt;= #{to}</if>
       <if test="status != null and status != ''">AND l.status = #{status}</if>
+      <if test="company != null and company != ''">
+        AND EXISTS (
+          SELECT 1 FROM teacher tc
+          WHERE tc.id = l.teacher_id AND tc.company = #{company}
+        )
+      </if>
       <if test="studentId != null">
         AND (
           (

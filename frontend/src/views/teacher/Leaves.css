@@ -8,17 +8,6 @@
  * @description 老师请假审批页筛选栏与状态文字样式
  * @updateTime 2026-12-23
  */
-.fd-teacher-leaves__bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.fd-teacher-leaves__status {
-  width: 140px;
-  margin-right: 8px;
-}
-
 .fd-teacher-leaves__lesson-tag {
   margin-left: 6px;
 }

@@ -6,14 +6,20 @@
 
     <el-card>
     <template #header>
-      <div class="bar">
-        <div>
-          <el-select v-model="filter.clazzId" placeholder="班级" clearable style="width: 180px">
+      <div class="fd-toolbar bar">
+        <div class="fd-toolbar__filters">
+          <el-select v-model="filter.clazzId" placeholder="班级" clearable class="fd-toolbar__select fd-toolbar__select--wide">
             <el-option v-for="c in clazzes" :key="c.id" :label="c.name" :value="c.id" />
           </el-select>
-          <el-date-picker v-model="filter.range" type="daterange" value-format="YYYY-MM-DD"
-                          start-placeholder="开始" end-placeholder="结束" />
-          <el-select v-model="filter.status" placeholder="状态" clearable style="width: 130px">
+          <el-date-picker
+            v-model="filter.range"
+            class="fd-toolbar__date"
+            type="daterange"
+            value-format="YYYY-MM-DD"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+          />
+          <el-select v-model="filter.status" placeholder="状态" clearable class="fd-toolbar__select">
             <el-option v-for="opt in LESSON_STATUS_OPTIONS" :key="opt.value"
                        :label="opt.label" :value="opt.value" />
           </el-select>
@@ -88,7 +94,14 @@
           </el-checkbox-group>
         </el-form-item>
         <el-form-item label="日期区间">
-          <el-date-picker v-model="batch.range" type="daterange" value-format="YYYY-MM-DD" />
+          <el-date-picker
+            v-model="batch.range"
+            class="fd-form-date"
+            type="daterange"
+            value-format="YYYY-MM-DD"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+          />
         </el-form-item>
         <el-form-item label="开始时间">
           <el-time-picker v-model="batch.startTime" value-format="HH:mm:ss" format="HH:mm" />

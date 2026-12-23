@@ -4,9 +4,9 @@
 
   <el-card>
     <template #header>
-      <div class="bar">
-        <div>
-          <el-input v-model="q" placeholder="姓名/电话" style="width: 200px; margin-right: 8px" clearable />
+      <div class="fd-toolbar bar">
+        <div class="fd-toolbar__filters">
+          <el-input v-model="q" placeholder="姓名/电话" class="fd-toolbar__search" clearable />
           <el-button @click="load">查询</el-button>
         </div>
       </div>

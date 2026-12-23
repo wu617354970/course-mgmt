@@ -4,10 +4,10 @@
 
     <el-card>
       <template #header>
-        <div class="fd-teacher-leaves__bar">
-          <div>
+        <div class="fd-toolbar fd-teacher-leaves__bar">
+          <div class="fd-toolbar__filters">
             <!-- 默认看待审批，老师也可按状态回看已处理单据 -->
-            <el-select v-model="status" placeholder="状态" clearable class="fd-teacher-leaves__status">
+            <el-select v-model="status" placeholder="状态" clearable class="fd-toolbar__select">
               <el-option
                 v-for="opt in LEAVE_STATUS_OPTIONS"
                 :key="opt.value"

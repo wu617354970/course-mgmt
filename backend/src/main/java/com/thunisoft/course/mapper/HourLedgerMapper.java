@@ -48,11 +48,12 @@ public interface HourLedgerMapper {
 
     List<LedgerView> list(@Param("studentId") Long studentId, @Param("teacherId") Long teacherId,
                           @Param("courseTypeId") Long courseTypeId,
-                          @Param("type") String type, @Param("offset") int offset, @Param("limit") int limit);
+                          @Param("type") String type, @Param("from") LocalDate from, @Param("to") LocalDate to,
+                          @Param("offset") int offset, @Param("limit") int limit);
 
     long count(@Param("studentId") Long studentId, @Param("teacherId") Long teacherId,
                @Param("courseTypeId") Long courseTypeId,
-               @Param("type") String type);
+               @Param("type") String type, @Param("from") LocalDate from, @Param("to") LocalDate to);
 
     BigDecimal sumConsume(@Param("studentId") Long studentId);
 

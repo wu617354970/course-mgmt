@@ -8,23 +8,6 @@
  * @description 老师我的课表筛选栏布局
  * @updateTime 2026-12-23
  */
-.fd-teacher-lessons__bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.fd-teacher-lessons__filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.fd-teacher-lessons__select {
-  width: 140px;
-}
-
-.fd-teacher-lessons__select--clazz {
-  width: 160px;
-}
+/*
+ * 筛选宽度和折行交给全站 fd-toolbar，这里不再重复写控件尺寸。
+ */

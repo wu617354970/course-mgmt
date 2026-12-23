@@ -9,9 +9,9 @@
 
   <el-card>
     <template #header>
-      <div class="bar">
-        <div>
-          <el-input v-model="q" placeholder="姓名/电话" style="width: 220px; margin-right: 8px" clearable :prefix-icon="Search" />
+      <div class="fd-toolbar bar">
+        <div class="fd-toolbar__filters">
+          <el-input v-model="q" placeholder="姓名/电话" class="fd-toolbar__search" clearable :prefix-icon="Search" />
           <el-button @click="onSearch">查询</el-button>
         </div>
       </div>

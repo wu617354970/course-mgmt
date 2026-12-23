@@ -4,17 +4,24 @@
 
     <el-card>
       <template #header>
-        <div class="fd-student-lessons__bar">
-          <div class="fd-student-lessons__filters">
+        <div class="fd-toolbar fd-student-lessons__bar">
+          <div class="fd-toolbar__filters fd-student-lessons__filters">
             <!-- 日期区间仍是主筛选，其余三项可单独或组合使用 -->
-            <el-date-picker v-model="range" type="daterange" value-format="YYYY-MM-DD" />
-            <el-select v-model="filter.courseTypeId" placeholder="类型" clearable class="fd-student-lessons__select">
+            <el-date-picker
+              v-model="range"
+              class="fd-toolbar__date"
+              type="daterange"
+              value-format="YYYY-MM-DD"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+            />
+            <el-select v-model="filter.courseTypeId" placeholder="类型" clearable class="fd-toolbar__select">
               <el-option v-for="t in courseTypes" :key="t.id" :label="t.name" :value="t.id" />
             </el-select>
-            <el-select v-model="filter.clazzId" placeholder="班级" clearable class="fd-student-lessons__select fd-student-lessons__select--clazz">
+            <el-select v-model="filter.clazzId" placeholder="班级" clearable class="fd-toolbar__select fd-toolbar__select--wide">
               <el-option v-for="c in clazzes" :key="c.clazzId" :label="c.clazzName" :value="c.clazzId" />
             </el-select>
-            <el-select v-model="filter.teacherId" placeholder="老师" clearable class="fd-student-lessons__select fd-student-lessons__select--teacher">
+            <el-select v-model="filter.teacherId" placeholder="老师" clearable class="fd-toolbar__select fd-toolbar__select--teacher">
               <el-option v-for="t in teachers" :key="t.id" :label="teacherLabel(t.name, t.company)" :value="t.id" />
             </el-select>
             <el-button @click="load">查询</el-button>

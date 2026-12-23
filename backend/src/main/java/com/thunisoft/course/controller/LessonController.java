@@ -40,10 +40,11 @@ public class LessonController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) String company,
             @RequestParam(defaultValue = "0") int offset,
             @RequestParam(defaultValue = "20") int limit) {
         return lessonService.list(UserContext.require(), clazzId, teacherId, studentId, courseTypeId, from, to, status,
-                offset, Math.min(limit, 200));
+                company, offset, Math.min(limit, 200));
     }
 
     /** 老师/学员「我的课表」 */

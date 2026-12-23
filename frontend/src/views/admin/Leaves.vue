@@ -4,15 +4,14 @@
 
   <el-card>
     <template #header>
-      <div class="bar">
-        <div>
-          <el-select v-model="status" placeholder="状态" clearable style="width: 140px; margin-right: 8px">
+      <div class="fd-toolbar bar">
+        <div class="fd-toolbar__filters">
+          <el-select v-model="status" placeholder="状态" clearable class="fd-toolbar__select">
             <el-option v-for="opt in LEAVE_STATUS_OPTIONS" :key="opt.value"
                        :label="opt.label" :value="opt.value" />
           </el-select>
           <el-button @click="onSearch">查询</el-button>
         </div>
-        <span class="spacer" />
       </div>
     </template>
     <el-table v-loading="loading" :data="rows" empty-text="没有请假单">

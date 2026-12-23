@@ -24,7 +24,14 @@
           </el-select>
         </el-form-item>
         <el-form-item v-if="mode === 'RANGE'" label="日期区间">
-          <el-date-picker v-model="form.range" type="daterange" value-format="YYYY-MM-DD" />
+          <el-date-picker
+            v-model="form.range"
+            class="fd-form-date"
+            type="daterange"
+            value-format="YYYY-MM-DD"
+            start-placeholder="开始日期"
+            end-placeholder="结束日期"
+          />
         </el-form-item>
         <el-form-item label="事由">
           <el-input v-model="form.reason" type="textarea" :rows="3" maxlength="500" show-word-limit />

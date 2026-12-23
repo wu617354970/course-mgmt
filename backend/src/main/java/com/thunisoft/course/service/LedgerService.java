@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -29,6 +30,11 @@ public class LedgerService {
 
     public PageResult<LedgerView> list(CurrentUser user, Long studentId, Long courseTypeId,
                                       String type, int offset, int limit) {
+        return list(user, studentId, courseTypeId, type, null, null, offset, limit);
+    }
+
+    public PageResult<LedgerView> list(CurrentUser user, Long studentId, Long courseTypeId,
+                                      String type, LocalDate from, LocalDate to, int offset, int limit) {
         Long sId = studentId;
         Long tId = null;
         if (user.isStudent()) {
@@ -36,8 +42,8 @@ public class LedgerService {
         } else if (user.isTeacher()) {
             tId = user.getTeacherId();
         }
-        List<LedgerView> data = ledgerMapper.list(sId, tId, courseTypeId, type, offset, limit);
-        long total = ledgerMapper.count(sId, tId, courseTypeId, type);
+        List<LedgerView> data = ledgerMapper.list(sId, tId, courseTypeId, type, from, to, offset, limit);
+        long total = ledgerMapper.count(sId, tId, courseTypeId, type, from, to);
         return PageResult.of(offset, limit, total, data);
     }
 

@@ -16,12 +16,14 @@ public interface LessonMapper {
                           @Param("courseTypeId") Long courseTypeId,
                           @Param("from") LocalDate from, @Param("to") LocalDate to,
                           @Param("status") String status, @Param("studentId") Long studentId,
+                          @Param("company") String company,
                           @Param("offset") int offset, @Param("limit") int limit);
 
     long count(@Param("clazzId") Long clazzId, @Param("teacherId") Long teacherId,
                @Param("courseTypeId") Long courseTypeId,
                @Param("from") LocalDate from, @Param("to") LocalDate to,
-               @Param("status") String status, @Param("studentId") Long studentId);
+               @Param("status") String status, @Param("studentId") Long studentId,
+               @Param("company") String company);
 
     Lesson findById(@Param("id") Long id);
 
