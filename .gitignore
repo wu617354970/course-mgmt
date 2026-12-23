@@ -20,6 +20,11 @@ npm-debug.log*
 .cursor/
 sql/backup-*.sql
 
+# 本地部署文档与配置，仅本机自用，不入库
+deploy/
+docs/plans/2026-12-23-跨机部署.md
+docs/plans/2026-12-23-跨机部署-design.md
+
 # 系统文件
 Thumbs.db
 Desktop.ini

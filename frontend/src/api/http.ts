@@ -1,7 +1,9 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
-const http = axios.create({ baseURL: '/api/v1', timeout: 15000 })
+// 本地默认 /api/v1；生产构建通过 VITE_API_BASE 切到 /course-mgmt/api/v1
+const apiBase = import.meta.env.VITE_API_BASE || '/api/v1'
+const http = axios.create({ baseURL: apiBase, timeout: 15000 })
 
 http.interceptors.request.use((cfg) => {
   const token = localStorage.getItem('token')
