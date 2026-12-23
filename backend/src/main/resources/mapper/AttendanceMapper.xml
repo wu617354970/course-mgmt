@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thunisoft.course.mapper.AttendanceMapper">
+  <select id="listByLesson" resultType="com.thunisoft.course.entity.Attendance">
+    SELECT * FROM attendance WHERE lesson_id = #{lessonId}
+  </select>
+
+  <select id="findByLessonAndStudent" resultType="com.thunisoft.course.entity.Attendance">
+    SELECT * FROM attendance WHERE lesson_id = #{lessonId} AND student_id = #{studentId}
+  </select>
+
+  <!-- 取消课次冲正前锁行：MySQL 默认按变更行数计 affected rows，不能靠 PRESENT→PRESENT 判断 -->
+  <select id="findByIdForUpdate" resultType="com.thunisoft.course.entity.Attendance">
+    SELECT * FROM attendance WHERE id = #{id} FOR UPDATE
+  </select>
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO attendance(lesson_id, student_id, status, marked_by, marked_at)
+    VALUES (#{lessonId}, #{studentId}, #{status}, #{markedBy}, #{markedAt})
+  </insert>
+
+  <update id="updateStatus">
+    UPDATE attendance SET status = #{status}, marked_by = #{markedBy}, marked_at = #{markedAt}
+    WHERE id = #{id}
+  </update>
+
+  <!-- 改判考勤：只有当前状态仍是期望值时才能改，返回 0 行说明状态已被别人改掉 -->
+  <update id="updateStatusIfCurrent">
+    UPDATE attendance
+    SET status = #{status}, marked_by = #{markedBy}, marked_at = #{markedAt}
+    WHERE id = #{id} AND status = #{expectStatus}
+  </update>
+
+  <delete id="deleteById">
+    DELETE FROM attendance WHERE id = #{id}
+  </delete>
+
+  <select id="countByLesson" resultType="int">
+    SELECT COUNT(*) FROM attendance WHERE lesson_id = #{lessonId}
+  </select>
+
+  <!-- 该课次该学员是否存在 CONSUME 扣减流水（用于请假驳回时的清理判断） -->
+  <select id="countConsumeLedger" resultType="long">
+    SELECT COUNT(*) FROM hour_ledger
+    WHERE lesson_id = #{lessonId} AND student_id = #{studentId} AND type = 'CONSUME'
+  </select>
+
+  <select id="countManualDuplicate" resultType="long">
+    SELECT COUNT(*) FROM attendance a
+    JOIN lesson l ON l.id = a.lesson_id AND l.status &lt;&gt; 'CANCELLED'
+    WHERE l.clazz_id = #{clazzId}
+      AND l.lesson_date = #{lessonDate}
+      AND l.start_time = #{startTime}
+      AND a.student_id = #{studentId}
+  </select>
+</mapper>

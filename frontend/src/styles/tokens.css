@@ -1,0 +1,141 @@
+/**
+ * 设计令牌（Design Tokens）
+ * ------------------------------------------------------------
+ * 全站唯一的颜色/字号/间距/圆角/阴影来源。
+ * 页面里不要再写死 #hex —— 需要新颜色时先在这里加语义变量。
+ *
+ * 混搭方向：
+ *  - 管理端（A · 教务中台）用 indigo 主色 + slate 深色侧栏，密度优先
+ *  - 学员端（B · 家长友好）用 teal / amber + 更大的圆角与留白
+ *  - 老师端（C · 日历优先）用课程序列色（subject-*）
+ *
+ * 对比度约束（WCAG AA，正文 4.5:1）：
+ *  - 正文用 --ink-1(#1e293b)，次要 --ink-2(#475569)，弱化 --ink-3(#64748b)
+ *  - 旧的 #909399 只有 ≈3.1:1，已降级为 --ink-muted，仅用于装饰性文案
+ */
+
+:root {
+  /* ---------- 品牌主色：indigo ---------- */
+  --brand-50: #eef3ff;
+  --brand-100: #dbe6ff;
+  --brand-200: #bccffe;
+  --brand-300: #93b0fb;
+  --brand-400: #6b8ff5;
+  --brand-500: #2f6fed; /* 主色，白字对比度 ≈ 4.6:1 */
+  --brand-600: #2459d1;
+  --brand-700: #1d46a6;
+  --brand-800: #17367d;
+  --brand-900: #132b61;
+
+  /* ---------- 中性阶：slate ---------- */
+  --ink-900: #0f172a;
+  --ink-800: #1e293b; /* 侧栏底色 */
+  --ink-700: #334155;
+  --ink-600: #475569;
+  --ink-500: #64748b;
+  --ink-400: #94a3b8;
+  --ink-300: #cbd5e1;
+  --ink-200: #e2e8f0;
+  --ink-100: #f1f5f9;
+  --ink-50: #f8fafc;
+  --white: #ffffff;
+
+  /* ---------- 语义色（均按 AA 正文校验） ---------- */
+  --ok-500: #15803d;
+  --ok-50: #ecfdf5;
+  --ok-100: #d1fae5;
+  --warn-500: #b45309;
+  --warn-50: #fffbeb;
+  --warn-100: #fef3c7;
+  --danger-500: #dc2626;
+  --danger-50: #fef2f2;
+  --danger-100: #fee2e2;
+  --info-500: #475569;
+  --info-50: #f1f5f9;
+
+  /* ---------- 辅助色：学员端（B 家长友好） ---------- */
+  --teal-500: #0f766e;
+  --teal-400: #14b8a6;
+  --teal-50: #ecfdf9;
+  --amber-500: #d97706;
+  --amber-50: #fffbeb;
+
+  /* ---------- 课程序列色（C 日历） ---------- */
+  --subject-1: #2f6fed; /* 篮球 */
+  --subject-2: #d97706; /* 乐高 */
+  --subject-3: #7c3aed; /* 英语 */
+  --subject-4: #0f766e;
+
+  /* ---------- 文字 ---------- */
+  --text-1: var(--ink-800);
+  --text-2: var(--ink-600);
+  --text-3: var(--ink-500);
+  --text-muted: var(--ink-400);
+  --text-inverse: var(--white);
+
+  /* ---------- 背景 / 边框 ---------- */
+  --bg-page: #f4f6fb;
+  --bg-card: var(--white);
+  --bg-soft: var(--ink-50);
+  --bg-hover: var(--ink-100);
+  --bg-sider: var(--ink-800);
+  --bg-sider-hover: #26344a;
+  --bg-sider-active: var(--brand-500);
+
+  --border-1: var(--ink-200);
+  --border-2: var(--ink-100);
+
+  /* ---------- 字阶 ---------- */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 15px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 26px;
+  --fs-3xl: 34px;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* ---------- 间距（4 的倍数） ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+
+  /* ---------- 圆角 ---------- */
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-2xl: 20px;
+  --r-full: 999px;
+
+  /* ---------- 阴影 ---------- */
+  --sh-xs: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --sh-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --sh-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --sh-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+  --sh-brand: 0 8px 20px rgba(47, 111, 237, 0.18);
+
+  /* ---------- 动效 ---------- */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+
+  /* ---------- 布局尺寸 ---------- */
+  --sider-w: 232px;
+  --sider-w-collapsed: 64px;
+  --header-h: 56px;
+  --content-max: none;
+  --page-pad-x: 20px;
+  --page-pad-y: 20px;
+  --page-gap: 16px;
+}

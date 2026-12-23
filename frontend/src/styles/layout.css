@@ -1,0 +1,86 @@
+/**
+ * @file layout.css
+ * @version 1.0.0
+ * @author wuwg <wuwg@thunisoft.com>
+ * @createTime 2026-12-22
+ * @copyright thunisoft fd
+ * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
+ * @description 全站页面壳层：内容区撑满、纵向节奏、筛选栏与分页位置
+ * @updateTime 2026-12-22
+ */
+
+/*
+ * 内容区内边距只由布局壳负责。
+ * 页面根节点撑满内容区，只保留块间距。
+ */
+.page,
+.fd-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-gap);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  min-width: 0;
+}
+
+.fd-page__stack,
+.fd-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-gap);
+  min-width: 0;
+}
+
+/*
+ * 筛选栏：左侧条件、右侧主操作，窄屏自动折行。
+ */
+.bar,
+.fd-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.fd-toolbar__filters,
+.bar > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.pager,
+.fd-pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--sp-3);
+}
+
+.hint,
+.fd-hint {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  font-weight: var(--fw-regular);
+}
+
+/*
+ * 表格在窄内容区横向滚动，避免列被卡片裁切。
+ */
+.el-card__body {
+  overflow-x: auto;
+}
+
+.el-table {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .page,
+  .fd-page {
+    gap: var(--sp-3);
+  }
+}

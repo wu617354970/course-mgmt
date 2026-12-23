@@ -1,0 +1,234 @@
+/**
+ * 基础样式
+ * ------------------------------------------------------------
+ * 统一 19 个页面的"底噪"：字体、卡片、表格密度、按钮、滚动条、工具类。
+ * 页面 scoped 样式只处理自己特有的布局，通用观感全在这里。
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  font-size: var(--fs-base);
+  color: var(--text-1);
+  background: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- 滚动条 ---------- */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ink-300);
+  border-radius: var(--r-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-400);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- 卡片 ---------- */
+.el-card {
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border-2);
+  box-shadow: var(--sh-sm);
+  overflow: hidden;
+}
+.el-card__header {
+  padding: var(--sp-3) var(--sp-5);
+  border-bottom: 1px solid var(--border-2);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--text-1);
+  background: var(--white);
+}
+.el-card__body {
+  padding: var(--sp-4) var(--sp-5);
+}
+
+/* ---------- 表格：更紧凑、表头弱化、数字等宽 ---------- */
+.el-table {
+  font-size: var(--fs-base);
+  --el-table-border-color: var(--border-2);
+}
+.el-table th.el-table__cell {
+  background: var(--ink-50) !important;
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-sm);
+  color: var(--text-3) !important;
+  letter-spacing: 0.02em;
+  padding: 9px 0;
+}
+.el-table td.el-table__cell {
+  padding: 10px 0;
+  color: var(--text-1);
+}
+.el-table .cell {
+  line-height: 1.5;
+}
+.el-table th.el-table__cell .cell {
+  white-space: nowrap;
+}
+.el-table__inner-wrapper::before {
+  display: none; /* 去掉底部的硬线 */
+}
+/* 数字列读起来更整齐 */
+.el-table .num-cell {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-medium);
+}
+
+/* ---------- 按钮 ---------- */
+.el-button {
+  font-weight: var(--fw-medium);
+  border-radius: var(--r-md);
+}
+.el-button--primary {
+  box-shadow: var(--sh-brand);
+}
+.el-button.is-link {
+  font-weight: var(--fw-regular);
+  padding: 4px 6px;
+  border-radius: var(--r-sm);
+}
+.el-button.is-link:hover {
+  background: var(--brand-50);
+}
+
+/* ---------- 标签：胶囊 + 语义底色 ---------- */
+.el-tag {
+  border-radius: var(--r-full);
+  font-weight: var(--fw-medium);
+  font-size: var(--fs-xs);
+  padding: 0 10px;
+  border-color: transparent;
+}
+
+/* ---------- 表单 ---------- */
+.el-form-item__label {
+  color: var(--text-2);
+  font-weight: var(--fw-regular);
+}
+.el-input__wrapper,
+.el-textarea__inner {
+  border-radius: var(--r-md);
+}
+
+/* ---------- 分页 ---------- */
+.el-pagination {
+  font-weight: var(--fw-regular);
+  padding: var(--sp-3) 0 0;
+}
+
+/* ---------- 空态：交给 EmptyState 组件，这里只兜住 Element 默认文字 ---------- */
+.el-table__empty-text {
+  color: var(--text-3);
+  font-size: var(--fs-base);
+}
+
+/* ---------- 通用工具类（页面里可直接用） ---------- */
+/* 页面壳层样式集中在 layout.css，这里只保留历史类名兼容 */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.spacer {
+  flex: 1;
+}
+.grid-cards {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.text-1 {
+  color: var(--text-1);
+}
+.text-2 {
+  color: var(--text-2);
+}
+.text-3 {
+  color: var(--text-3);
+}
+.text-ok {
+  color: var(--ok-500);
+}
+.text-warn {
+  color: var(--warn-500);
+}
+.text-danger {
+  color: var(--danger-500);
+}
+.fs-xs {
+  font-size: var(--fs-xs);
+}
+.fs-sm {
+  font-size: var(--fs-sm);
+}
+.mono-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+}
+
+/* ---------- 键盘焦点 ---------- */
+:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
+/* ---------- 文本选中 ---------- */
+::selection {
+  background: var(--brand-100);
+  color: var(--text-1);
+}
+
+/* ---------- 页面进场：轻微上浮，避免生硬切换 ---------- */
+.fade-enter-active {
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-enter-active,
+  .fade-enter-from {
+    transition: none;
+    transform: none;
+  }
+}

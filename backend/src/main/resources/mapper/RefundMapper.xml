@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thunisoft.course.mapper.RefundMapper">
+
+    <resultMap id="RefundViewMap" type="com.thunisoft.course.dto.RefundView">
+        <id property="id" column="id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="studentName" column="student_name"/>
+        <result property="courseTypeId" column="course_type_id"/>
+        <result property="courseTypeName" column="course_type_name"/>
+        <result property="hours" column="hours"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="amount" column="amount"/>
+        <result property="reason" column="reason"/>
+        <result property="status" column="status"/>
+        <result property="applicantId" column="applicant_id"/>
+        <result property="applicantName" column="applicant_name"/>
+        <result property="approverId" column="approver_id"/>
+        <result property="approverName" column="approver_name"/>
+        <result property="approvedAt" column="approved_at"/>
+        <result property="approveRemark" column="approve_remark"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="remainHours" column="remain_hours"/>
+    </resultMap>
+
+    <sql id="viewSelect">
+        SELECT r.id,
+               r.student_id,
+               s.name           AS student_name,
+               r.course_type_id,
+               ct.name          AS course_type_name,
+               r.hours,
+               r.unit_price,
+               r.amount,
+               r.reason,
+               r.status,
+               r.applicant_id,
+               au.username      AS applicant_name,
+               r.approver_id,
+               pu.username      AS approver_name,
+               r.approved_at,
+               r.approve_remark,
+               r.created_at,
+               sch.remain_hours
+        FROM refund r
+        LEFT JOIN student s                  ON s.id   = r.student_id
+        LEFT JOIN course_type ct             ON ct.id  = r.course_type_id
+        LEFT JOIN user au                    ON au.id  = r.applicant_id
+        LEFT JOIN user pu                    ON pu.id  = r.approver_id
+        LEFT JOIN student_course_hours sch   ON sch.student_id = r.student_id
+                                           AND sch.course_type_id = r.course_type_id
+    </sql>
+
+    <select id="findById" resultMap="RefundViewMap">
+        <include refid="viewSelect"/>
+        WHERE r.id = #{id}
+    </select>
+
+    <select id="list" resultMap="RefundViewMap">
+        <include refid="viewSelect"/>
+        <where>
+            <if test="studentId != null">AND r.student_id = #{studentId}</if>
+            <if test="status != null and status != ''">AND r.status = #{status}</if>
+        </where>
+        ORDER BY r.status = 'PENDING' DESC, r.created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM refund r
+        <where>
+            <if test="studentId != null">AND r.student_id = #{studentId}</if>
+            <if test="status != null and status != ''">AND r.status = #{status}</if>
+        </where>
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO refund
+            (student_id, course_type_id, hours, unit_price, amount, reason, status,
+             applicant_id, created_at, updated_at)
+        VALUES
+            (#{studentId}, #{courseTypeId}, #{hours}, #{unitPrice}, #{amount}, #{reason}, #{status},
+             #{applicantId}, NOW(), NOW())
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE refund
+        SET status = #{target},
+            approver_id = #{approverId},
+            approved_at = NOW(),
+            approve_remark = #{remark},
+            updated_at = NOW()
+        WHERE id = #{id}
+          AND status = #{from}
+    </update>
+
+    <select id="sumPendingHours" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(hours), 0)
+        FROM refund
+        WHERE student_id = #{studentId}
+          AND course_type_id = #{courseTypeId}
+          AND status = 'PENDING'
+    </select>
+
+</mapper>

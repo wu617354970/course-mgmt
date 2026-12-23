@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thunisoft.course.mapper.StatsMapper">
+  <select id="countLessons" resultType="long">
+    SELECT COUNT(*) FROM lesson
+    <where>
+      <if test="date != null">AND lesson_date = #{date}</if>
+      <if test="from != null">AND lesson_date &gt;= #{from}</if>
+      <if test="to != null">AND lesson_date &lt;= #{to}</if>
+      <if test="teacherId != null">AND teacher_id = #{teacherId}</if>
+      <if test="status != null and status != ''">AND status = #{status}</if>
+      <if test="status == null or status == ''">AND status &lt;&gt; 'CANCELLED'</if>
+    </where>
+  </select>
+
+  <select id="countStudents" resultType="long">
+    SELECT COUNT(*) FROM student
+    <where><if test="status != null and status != ''">AND status = #{status}</if></where>
+  </select>
+
+  <select id="countTeachers" resultType="long">
+    SELECT COUNT(*) FROM teacher
+    <where><if test="status != null and status != ''">AND status = #{status}</if></where>
+  </select>
+
+  <select id="countClasses" resultType="long">
+    SELECT COUNT(*) FROM clazz
+    <where><if test="status != null and status != ''">AND status = #{status}</if></where>
+  </select>
+
+  <select id="countPendingLeaves" resultType="long">
+    SELECT COUNT(*) FROM leave_request lr WHERE lr.status = 'PENDING'
+    <if test="teacherId != null">
+      AND EXISTS (
+        SELECT 1 FROM clazz_student cs JOIN clazz c ON c.id = cs.clazz_id
+        WHERE cs.student_id = lr.student_id AND cs.left_at IS NULL AND c.teacher_id = #{teacherId}
+      )
+    </if>
+  </select>
+
+  <select id="countLowHours" resultType="long">
+    SELECT COUNT(*) FROM student WHERE status = 'ACTIVE' AND remain_hours &lt; #{threshold}
+  </select>
+
+  <select id="studentCounters" resultType="map">
+    SELECT
+      COALESCE(SUM(CASE WHEN a.status = 'PRESENT' THEN 1 ELSE 0 END), 0) AS present,
+      COALESCE(SUM(CASE WHEN a.status = 'ABSENT'  THEN 1 ELSE 0 END), 0) AS absent,
+      COALESCE(SUM(CASE WHEN a.status = 'LEAVE'   THEN 1 ELSE 0 END), 0) AS leaveCnt
+    FROM attendance a
+    JOIN lesson l ON l.id = a.lesson_id AND l.status &lt;&gt; 'CANCELLED'
+    WHERE a.student_id = #{studentId}
+  </select>
+
+  <select id="classAttendRate" resultType="map">
+    SELECT c.id AS clazzId, c.name AS clazzName, t.company AS teacherCompany,
+      COALESCE(SUM(CASE WHEN a.status = 'PRESENT' THEN 1 ELSE 0 END), 0) AS present,
+      COALESCE(SUM(CASE WHEN a.status = 'ABSENT'  THEN 1 ELSE 0 END), 0) AS absent,
+      COALESCE(SUM(CASE WHEN a.status = 'LEAVE'   THEN 1 ELSE 0 END), 0) AS leaveCnt
+    FROM clazz c
+    LEFT JOIN teacher t ON t.id = c.teacher_id
+    LEFT JOIN lesson l ON l.clazz_id = c.id AND l.status &lt;&gt; 'CANCELLED'
+    LEFT JOIN attendance a ON a.lesson_id = l.id
+    <where><if test="teacherId != null">c.teacher_id = #{teacherId}</if></where>
+    GROUP BY c.id, c.name, t.company
+    ORDER BY c.id
+  </select>
+
+  <select id="dailyConsume" resultType="map">
+    SELECT DATE(h.created_at) AS d, COALESCE(SUM(-h.change_hours), 0) AS hours
+    FROM hour_ledger h
+    WHERE h.type = 'CONSUME'
+      AND h.created_at &gt;= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+    GROUP BY DATE(h.created_at)
+    ORDER BY d
+  </select>
+</mapper>

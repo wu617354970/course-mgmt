@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thunisoft.course.mapper.StudentMapper">
+  <sql id="whereSql">
+    <where>
+      <if test="q != null and q != ''">
+        AND (s.name LIKE CONCAT('%', #{q}, '%') OR s.phone LIKE CONCAT('%', #{q}, '%'))
+      </if>
+      <if test="status != null and status != ''">
+        AND s.status = #{status}
+      </if>
+    </where>
+  </sql>
+
+  <select id="list" resultType="com.thunisoft.course.entity.Student">
+    SELECT s.* FROM student s <include refid="whereSql"/>
+    ORDER BY s.id ASC LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="count" resultType="long">
+    SELECT COUNT(*) FROM student s <include refid="whereSql"/>
+  </select>
+
+  <!-- 老师视角：其任一在班班级的学员（D07 口径） -->
+  <select id="listByTeacher" resultType="com.thunisoft.course.entity.Student">
+    SELECT DISTINCT s.* FROM student s
+    JOIN clazz_student cs ON cs.student_id = s.id AND cs.left_at IS NULL
+    JOIN clazz c ON c.id = cs.clazz_id AND c.teacher_id = #{teacherId}
+    <where>
+      <if test="q != null and q != ''">
+        AND (s.name LIKE CONCAT('%', #{q}, '%') OR s.phone LIKE CONCAT('%', #{q}, '%'))
+      </if>
+    </where>
+    ORDER BY s.id ASC LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="countByTeacher" resultType="long">
+    SELECT COUNT(DISTINCT s.id) FROM student s
+    JOIN clazz_student cs ON cs.student_id = s.id AND cs.left_at IS NULL
+    JOIN clazz c ON c.id = cs.clazz_id AND c.teacher_id = #{teacherId}
+    <where>
+      <if test="q != null and q != ''">
+        AND (s.name LIKE CONCAT('%', #{q}, '%') OR s.phone LIKE CONCAT('%', #{q}, '%'))
+      </if>
+    </where>
+  </select>
+
+  <select id="findById" resultType="com.thunisoft.course.entity.Student">
+    SELECT * FROM student WHERE id = #{id}
+  </select>
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO student(name, phone, status, total_hours, remain_hours, created_at, updated_at)
+    VALUES (#{name}, #{phone}, 'ACTIVE', 0.00, 0.00, NOW(), NOW())
+  </insert>
+
+  <update id="update">
+    UPDATE student
+    <set>
+      <if test="name != null">name = #{name},</if>
+      <if test="phone != null">phone = #{phone},</if>
+      updated_at = NOW()
+    </set>
+    WHERE id = #{id}
+  </update>
+
+  <update id="updateStatus">
+    UPDATE student SET status = #{status}, updated_at = NOW() WHERE id = #{id}
+  </update>
+
+  <!-- 汇总字段一律用 SQL 侧原子增量维护（D29）：total_hours / remain_hours 是各课程包的汇总 -->
+  <update id="addHours">
+    UPDATE student
+    SET total_hours  = total_hours  + #{deltaTotal},
+        remain_hours = remain_hours + #{deltaRemain},
+        updated_at   = NOW()
+    WHERE id = #{id}
+  </update>
+
+  <!-- 兼容保留：余额必须仍是期望值（D18），新代码请用 addHours -->
+  <update id="updateHours">
+    UPDATE student
+    SET total_hours = #{totalAfter}, remain_hours = #{remainAfter}, updated_at = NOW()
+    WHERE id = #{id} AND remain_hours = #{expectRemain}
+  </update>
+
+  <select id="listLowHours" resultType="com.thunisoft.course.entity.Student">
+    SELECT * FROM student
+    WHERE status = 'ACTIVE' AND remain_hours &lt; #{threshold}
+    ORDER BY remain_hours ASC LIMIT #{limit}
+  </select>
+</mapper>

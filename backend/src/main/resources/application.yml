@@ -1,0 +1,33 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: course-mgmt
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/course_mgmt?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: ${DB_USER:course}
+    password: ${DB_PASSWORD:course123}
+  jackson:
+    date-format: yyyy-MM-dd'T'HH:mm:ssXXX
+    time-zone: Asia/Shanghai
+    default-property-inclusion: always
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    default-statement-timeout: 30
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:course-mgmt-local-dev-secret-please-change-in-prod-2026}
+    expire-hours: 8
+  low-hours-threshold: 4
+
+logging:
+  level:
+    com.thunisoft.course: info

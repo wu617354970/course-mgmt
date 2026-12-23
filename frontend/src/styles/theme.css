@@ -1,0 +1,110 @@
+/**
+ * Element Plus 主题变量覆盖
+ * ------------------------------------------------------------
+ * 只改「变量」，不改组件结构 —— 这样 19 个页面不用动业务代码就能换皮。
+ * 顺序要求：必须在 element-plus/dist/index.css 之后引入（见 main.ts）。
+ */
+
+:root {
+  /* ---------- 主色 ---------- */
+  --el-color-primary: var(--brand-500);
+  --el-color-primary-light-3: var(--brand-400);
+  --el-color-primary-light-5: var(--brand-300);
+  --el-color-primary-light-7: var(--brand-200);
+  --el-color-primary-light-8: var(--brand-100);
+  --el-color-primary-light-9: var(--brand-50);
+  --el-color-primary-dark-2: var(--brand-600);
+
+  /* ---------- 语义色 ---------- */
+  --el-color-success: var(--ok-500);
+  --el-color-success-light-3: #3f9e63;
+  --el-color-success-light-5: #7ec095;
+  --el-color-success-light-7: #b7dcc4;
+  --el-color-success-light-8: var(--ok-100);
+  --el-color-success-light-9: var(--ok-50);
+  --el-color-success-dark-2: #12632f;
+
+  --el-color-warning: var(--warn-500);
+  --el-color-warning-light-3: #c67a35;
+  --el-color-warning-light-5: #d9a469;
+  --el-color-warning-light-7: #ebc9a3;
+  --el-color-warning-light-8: var(--warn-100);
+  --el-color-warning-light-9: var(--warn-50);
+  --el-color-warning-dark-2: #92400e;
+
+  --el-color-danger: var(--danger-500);
+  --el-color-danger-light-3: #e65b5b;
+  --el-color-danger-light-5: #ee9191;
+  --el-color-danger-light-7: #f6c2c2;
+  --el-color-danger-light-8: var(--danger-100);
+  --el-color-danger-light-9: var(--danger-50);
+  --el-color-danger-dark-2: #b91c1c;
+
+  --el-color-error: var(--danger-500);
+  --el-color-error-light-3: #e65b5b;
+  --el-color-error-light-5: #ee9191;
+  --el-color-error-light-7: #f6c2c2;
+  --el-color-error-light-8: var(--danger-100);
+  --el-color-error-light-9: var(--danger-50);
+  --el-color-error-dark-2: #b91c1c;
+
+  --el-color-info: var(--info-500);
+  --el-color-info-light-3: #6b7a8d;
+  --el-color-info-light-5: #9aa5b1;
+  --el-color-info-light-7: #c6cdd5;
+  --el-color-info-light-8: var(--ink-100);
+  --el-color-info-light-9: var(--ink-50);
+  --el-color-info-dark-2: #334155;
+
+  /* ---------- 文字 ---------- */
+  --el-text-color-primary: var(--text-1);
+  --el-text-color-regular: var(--text-2);
+  --el-text-color-secondary: var(--text-3);
+  --el-text-color-placeholder: var(--text-muted);
+  --el-text-color-disabled: #b6bfcc;
+
+  /* ---------- 边框 / 填充 ---------- */
+  --el-border-color: var(--border-1);
+  --el-border-color-light: var(--border-1);
+  --el-border-color-lighter: var(--border-2);
+  --el-border-color-extra-light: var(--ink-50);
+  --el-border-color-darker: var(--ink-300);
+  --el-fill-color: var(--ink-100);
+  --el-fill-color-light: var(--ink-50);
+  --el-fill-color-lighter: var(--ink-50);
+  --el-fill-color-blank: var(--white);
+
+  /* ---------- 背景 ---------- */
+  --el-bg-color: var(--white);
+  --el-bg-color-page: var(--bg-page);
+  --el-bg-color-overlay: var(--white);
+  --el-mask-color: rgba(15, 23, 42, 0.45);
+
+  /* ---------- 字体 / 圆角 ---------- */
+  --el-font-size-base: var(--fs-base);
+  --el-font-size-small: var(--fs-sm);
+  --el-font-size-extra-small: var(--fs-xs);
+  --el-border-radius-base: var(--r-md);
+  --el-border-radius-small: var(--r-sm);
+  --el-border-radius-round: var(--r-full);
+
+  /* ---------- 表格 ---------- */
+  --el-table-border-color: var(--border-2);
+  --el-table-header-bg-color: var(--ink-50);
+  --el-table-header-text-color: var(--text-3);
+  --el-table-text-color: var(--text-1);
+  --el-table-row-hover-bg-color: var(--brand-50);
+  --el-table-current-row-bg-color: var(--brand-50);
+  --el-table-tr-bg-color: var(--white);
+  --el-table-bg-color: var(--white);
+
+  /* ---------- 卡片 / 弹层 ---------- */
+  --el-card-border-color: var(--border-2);
+  --el-box-shadow-light: var(--sh-sm);
+  --el-box-shadow: var(--sh-md);
+
+  /* ---------- 组件尺寸 ---------- */
+  --el-component-size: 34px;
+  --el-component-size-small: 28px;
+  --el-component-size-large: 40px;
+}

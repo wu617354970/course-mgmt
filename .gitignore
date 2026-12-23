@@ -1,0 +1,26 @@
+# 依赖与便携工具
+node_modules/
+.tools/
+frontend/.npm-cache/
+
+# 构建产物
+backend/target/
+frontend/dist/
+e2e/playwright-report/
+e2e/test-results/
+e2e/.e2e-state.json
+
+# 日志
+*.log
+npm-debug.log*
+
+# 本地备份、浏览器巡检缓存、编辑器配置
+.backup/
+.playwright-cli/
+.cursor/
+sql/backup-*.sql
+
+# 系统文件
+Thumbs.db
+Desktop.ini
+.DS_Store

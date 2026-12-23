@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thunisoft.course.mapper.StudentCourseHoursMapper">
+
+    <resultMap id="CourseHoursViewMap" type="com.thunisoft.course.dto.CourseHoursView">
+        <id property="id" column="id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="studentName" column="student_name"/>
+        <result property="courseTypeId" column="course_type_id"/>
+        <result property="courseTypeName" column="course_type_name"/>
+        <result property="deductHours" column="deduct_hours"/>
+        <result property="totalHours" column="total_hours"/>
+        <result property="remainHours" column="remain_hours"/>
+        <result property="unitPrice" column="unit_price"/>
+        <result property="totalAmount" column="total_amount"/>
+        <result property="expireDate" column="expire_date"/>
+        <result property="validMonths" column="valid_months"/>
+    </resultMap>
+
+    <sql id="viewSelect">
+        SELECT sch.id,
+               sch.student_id,
+               s.name            AS student_name,
+               sch.course_type_id,
+               ct.name           AS course_type_name,
+               ct.deduct_hours   AS deduct_hours,
+               ct.unit_price     AS unit_price,
+               sch.total_hours,
+               sch.remain_hours,
+               sch.total_amount,
+               sch.expire_date,
+               sch.valid_months
+        FROM student_course_hours sch
+        LEFT JOIN course_type ct ON ct.id = sch.course_type_id
+        LEFT JOIN student s      ON s.id  = sch.student_id
+    </sql>
+
+    <select id="findByStudentAndType" resultMap="CourseHoursViewMap">
+        <include refid="viewSelect"/>
+        WHERE sch.student_id = #{studentId}
+          AND sch.course_type_id = #{courseTypeId}
+    </select>
+
+    <select id="findById" resultMap="CourseHoursViewMap">
+        <include refid="viewSelect"/>
+        WHERE sch.id = #{id}
+    </select>
+
+    <select id="listByStudent" resultMap="CourseHoursViewMap">
+        <include refid="viewSelect"/>
+        WHERE sch.student_id = #{studentId}
+        ORDER BY sch.course_type_id
+    </select>
+
+    <select id="listByStudentIds" resultMap="CourseHoursViewMap">
+        <include refid="viewSelect"/>
+        WHERE sch.student_id IN
+        <foreach collection="studentIds" item="sid" open="(" separator="," close=")">#{sid}</foreach>
+        ORDER BY sch.student_id, sch.course_type_id
+    </select>
+
+    <select id="listLowPackages" resultMap="CourseHoursViewMap">
+        <include refid="viewSelect"/>
+        WHERE s.status = 'ACTIVE'
+          AND sch.remain_hours &lt; #{threshold}
+        ORDER BY sch.remain_hours ASC, sch.student_id
+        LIMIT #{limit}
+    </select>
+
+    <select id="countLowPackages" resultType="int">
+        SELECT COUNT(*)
+        FROM student_course_hours sch
+        JOIN student s ON s.id = sch.student_id
+        WHERE s.status = 'ACTIVE'
+          AND sch.remain_hours &lt; #{threshold}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO student_course_hours
+            (student_id, course_type_id, total_hours, remain_hours, total_amount, created_at, updated_at)
+        VALUES
+            (#{studentId}, #{courseTypeId}, #{totalHours}, #{remainHours}, #{totalAmount}, NOW(), NOW())
+    </insert>
+
+    <update id="addHours">
+        UPDATE student_course_hours
+        SET total_hours  = total_hours  + #{deltaTotal},
+            remain_hours = remain_hours + #{deltaRemain},
+            total_amount = total_amount + #{deltaAmount},
+            updated_at   = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateExpire">
+        UPDATE student_course_hours
+        SET expire_date  = #{expireDate},
+            valid_months = #{validMonths},
+            updated_at   = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

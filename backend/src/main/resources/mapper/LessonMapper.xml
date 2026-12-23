@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thunisoft.course.mapper.LessonMapper">
+  <sql id="whereSql">
+    <where>
+      <if test="clazzId != null">AND l.clazz_id = #{clazzId}</if>
+      <if test="courseTypeId != null">AND l.course_type_id = #{courseTypeId}</if>
+      <if test="teacherId != null">AND l.teacher_id = #{teacherId}</if>
+      <if test="from != null">AND l.lesson_date &gt;= #{from}</if>
+      <if test="to != null">AND l.lesson_date &lt;= #{to}</if>
+      <if test="status != null and status != ''">AND l.status = #{status}</if>
+      <if test="studentId != null">
+        AND (
+          (
+            IFNULL(l.source, 'CLASS') &lt;&gt; 'MANUAL'
+            AND EXISTS (
+              SELECT 1 FROM clazz_student cs
+              WHERE cs.clazz_id = l.clazz_id
+                AND cs.student_id = #{studentId}
+                AND cs.joined_at &lt;= TIMESTAMP(l.lesson_date, l.start_time)
+                AND (cs.left_at IS NULL OR cs.left_at &gt; TIMESTAMP(l.lesson_date, l.start_time))
+            )
+          )
+          OR (l.source = 'MANUAL' AND l.owner_student_id = #{studentId})
+        )
+      </if>
+    </where>
+  </sql>
+
+  <sql id="selectView">
+    SELECT l.*, c.name AS clazz_name, t.name AS teacher_name, t.company AS teacher_company, ct.name AS course_type_name,
+      (CASE WHEN l.source = 'MANUAL' THEN 1 ELSE
+        (SELECT COUNT(*) FROM clazz_student cs2
+          WHERE cs2.clazz_id = l.clazz_id
+            AND cs2.joined_at &lt;= TIMESTAMP(l.lesson_date, l.start_time)
+            AND (cs2.left_at IS NULL OR cs2.left_at &gt; TIMESTAMP(l.lesson_date, l.start_time)))
+      END) AS roster_count,
+      (SELECT COUNT(*) FROM attendance a WHERE a.lesson_id = l.id) AS marked_count
+    FROM lesson l
+    LEFT JOIN clazz c ON c.id = l.clazz_id
+    LEFT JOIN teacher t ON t.id = l.teacher_id
+    LEFT JOIN course_type ct ON ct.id = l.course_type_id
+  </sql>
+
+  <select id="list" resultType="com.thunisoft.course.dto.LessonView">
+    <include refid="selectView"/>
+    <include refid="whereSql"/>
+    ORDER BY l.lesson_date ASC, l.start_time ASC, l.id ASC
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="count" resultType="long">
+    SELECT COUNT(*) FROM lesson l <include refid="whereSql"/>
+  </select>
+
+  <select id="findById" resultType="com.thunisoft.course.entity.Lesson">
+    SELECT * FROM lesson WHERE id = #{id}
+  </select>
+
+  <select id="findViewById" resultType="com.thunisoft.course.dto.LessonView">
+    <include refid="selectView"/>
+    WHERE l.id = #{id}
+  </select>
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO lesson(clazz_id, teacher_id, course_type_id, lesson_date, start_time, end_time, deduct_hours, status, source, owner_student_id, created_at, updated_at)
+    VALUES (#{clazzId}, #{teacherId}, #{courseTypeId}, #{lessonDate}, #{startTime}, #{endTime}, #{deductHours}, #{status}, IFNULL(#{source}, 'CLASS'), #{ownerStudentId}, NOW(), NOW())
+  </insert>
+
+  <update id="update">
+    UPDATE lesson
+    <set>
+      <if test="teacherId != null">teacher_id = #{teacherId},</if>
+      <if test="lessonDate != null">lesson_date = #{lessonDate},</if>
+      <if test="startTime != null">start_time = #{startTime},</if>
+      <if test="endTime != null">end_time = #{endTime},</if>
+      updated_at = NOW()
+    </set>
+    WHERE id = #{id}
+  </update>
+
+  <update id="updateDeductHours">
+    UPDATE lesson SET deduct_hours = #{deductHours}, updated_at = NOW() WHERE id = #{id}
+  </update>
+
+  <delete id="deleteById">
+    DELETE FROM lesson WHERE id = #{id}
+  </delete>
+
+  <update id="updateStatus">
+    UPDATE lesson SET status = #{status}, updated_at = NOW() WHERE id = #{id}
+  </update>
+
+  <!-- 取消课次的状态抢占：只有非 CANCELLED 才允许转换，保证冲正只执行一次 -->
+  <update id="cancelIfNotCancelled">
+    UPDATE lesson
+    SET status = 'CANCELLED', updated_at = NOW()
+    WHERE id = #{id} AND status &lt;&gt; 'CANCELLED'
+  </update>
+
+  <!-- 老师时间冲突：同一天时间区间重叠（D21） -->
+  <select id="countConflict" resultType="long">
+    SELECT COUNT(*) FROM lesson
+    WHERE teacher_id = #{teacherId}
+      AND lesson_date = #{lessonDate}
+      AND status &lt;&gt; 'CANCELLED'
+      AND start_time &lt; #{endTime}
+      AND end_time &gt; #{startTime}
+    <if test="excludeId != null">AND id &lt;&gt; #{excludeId}</if>
+  </select>
+
+  <select id="listForStudentRange" resultType="com.thunisoft.course.entity.Lesson">
+    SELECT l.* FROM lesson l
+    WHERE l.lesson_date BETWEEN #{from} AND #{to}
+      AND l.status = 'SCHEDULED'
+      AND IFNULL(l.source, 'CLASS') &lt;&gt; 'MANUAL'
+      <if test="clazzId != null">AND l.clazz_id = #{clazzId}</if>
+      AND EXISTS (
+        SELECT 1 FROM clazz_student cs
+        WHERE cs.clazz_id = l.clazz_id
+          AND cs.student_id = #{studentId}
+          AND cs.joined_at &lt;= TIMESTAMP(l.lesson_date, l.start_time)
+          AND (cs.left_at IS NULL OR cs.left_at &gt; TIMESTAMP(l.lesson_date, l.start_time))
+      )
+    ORDER BY l.lesson_date, l.start_time
+  </select>
+
+  <!-- 学员月度日历：从 attendance 出发，只取未取消课次；已取消课次的考勤不进日历（与统计口径一致） -->
+  <select id="listStudentCalendar" resultType="com.thunisoft.course.dto.CalendarItem">
+    SELECT l.id           AS lesson_id,
+           l.clazz_id     AS clazz_id,
+           c.name         AS clazz_name,
+           t.name         AS teacher_name,
+           t.company      AS teacher_company,
+           l.course_type_id AS course_type_id,
+           ct.name        AS course_type_name,
+           l.lesson_date  AS lesson_date,
+           l.start_time   AS start_time,
+           l.end_time     AS end_time,
+           l.deduct_hours AS deduct_hours,
+           a.status       AS status,
+           l.status       AS lesson_status
+    FROM attendance a
+    JOIN lesson l ON l.id = a.lesson_id AND l.status &lt;&gt; 'CANCELLED'
+    LEFT JOIN clazz c ON c.id = l.clazz_id
+    LEFT JOIN teacher t ON t.id = l.teacher_id
+    LEFT JOIN course_type ct ON ct.id = l.course_type_id
+    WHERE a.student_id = #{studentId}
+      AND l.lesson_date BETWEEN #{from} AND #{to}
+    ORDER BY l.lesson_date, l.start_time
+  </select>
+</mapper>

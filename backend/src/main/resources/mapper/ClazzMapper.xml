@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thunisoft.course.mapper.ClazzMapper">
+  <sql id="whereSql">
+    <where>
+      <if test="teacherId != null">AND teacher_id = #{teacherId}</if>
+      <if test="q != null and q != ''">AND name LIKE CONCAT('%', #{q}, '%')</if>
+      <if test="status != null and status != ''">AND status = #{status}</if>
+    </where>
+  </sql>
+
+  <select id="list" resultType="com.thunisoft.course.entity.Clazz">
+    SELECT * FROM clazz <include refid="whereSql"/>
+    ORDER BY id ASC LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="count" resultType="long">
+    SELECT COUNT(*) FROM clazz <include refid="whereSql"/>
+  </select>
+
+  <select id="findById" resultType="com.thunisoft.course.entity.Clazz">
+    SELECT * FROM clazz WHERE id = #{id}
+  </select>
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO clazz(name, course_type_id, teacher_id, deduct_hours, status, created_at, updated_at)
+    VALUES (#{name}, #{courseTypeId}, #{teacherId}, #{deductHours}, 'ACTIVE', NOW(), NOW())
+  </insert>
+
+  <update id="update">
+    UPDATE clazz
+    <set>
+      <if test="name != null">name = #{name},</if>
+      <if test="courseTypeId != null">course_type_id = #{courseTypeId},</if>
+      <if test="teacherId != null">teacher_id = #{teacherId},</if>
+      <if test="deductHours != null">deduct_hours = #{deductHours},</if>
+      updated_at = NOW()
+    </set>
+    WHERE id = #{id}
+  </update>
+
+  <update id="updateStatus">
+    UPDATE clazz SET status = #{status}, updated_at = NOW() WHERE id = #{id}
+  </update>
+</mapper>

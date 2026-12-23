@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thunisoft.course.mapper.MakeupCreditMapper">
+
+    <resultMap id="MakeupViewMap" type="com.thunisoft.course.dto.MakeupCreditView">
+        <id property="id" column="id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="studentName" column="student_name"/>
+        <result property="courseTypeId" column="course_type_id"/>
+        <result property="courseTypeName" column="course_type_name"/>
+        <result property="sourceLessonId" column="source_lesson_id"/>
+        <result property="sourceLessonDate" column="source_lesson_date"/>
+        <result property="leaveRequestId" column="leave_request_id"/>
+        <result property="hours" column="hours"/>
+        <result property="status" column="status"/>
+        <result property="expireDate" column="expire_date"/>
+        <result property="usedLessonId" column="used_lesson_id"/>
+        <result property="usedAt" column="used_at"/>
+        <result property="remark" column="remark"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <sql id="viewSelect">
+        SELECT mc.id,
+               mc.student_id,
+               s.name          AS student_name,
+               mc.course_type_id,
+               ct.name         AS course_type_name,
+               mc.source_lesson_id,
+               sl.lesson_date  AS source_lesson_date,
+               mc.leave_request_id,
+               mc.hours,
+               mc.status,
+               mc.expire_date,
+               mc.used_lesson_id,
+               mc.used_at,
+               mc.remark,
+               mc.created_at
+        FROM makeup_credit mc
+        LEFT JOIN student s      ON s.id  = mc.student_id
+        LEFT JOIN course_type ct ON ct.id = mc.course_type_id
+        LEFT JOIN lesson sl      ON sl.id = mc.source_lesson_id
+    </sql>
+
+    <select id="findById" resultMap="MakeupViewMap">
+        <include refid="viewSelect"/>
+        WHERE mc.id = #{id}
+    </select>
+
+    <select id="findByStudentAndSource" resultMap="MakeupViewMap">
+        <include refid="viewSelect"/>
+        WHERE mc.student_id = #{studentId}
+          AND mc.source_lesson_id = #{sourceLessonId}
+    </select>
+
+    <select id="listByStudent" resultMap="MakeupViewMap">
+        <include refid="viewSelect"/>
+        WHERE mc.student_id = #{studentId}
+        <if test="status != null and status != ''">
+            AND mc.status = #{status}
+        </if>
+        ORDER BY mc.status = 'OPEN' DESC, mc.created_at DESC
+    </select>
+
+    <select id="sumOpenHours" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(hours), 0)
+        FROM makeup_credit
+        WHERE student_id = #{studentId}
+          AND status = 'OPEN'
+          AND (expire_date IS NULL OR expire_date &gt;= CURDATE())
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO makeup_credit
+            (student_id, course_type_id, source_lesson_id, leave_request_id, hours,
+             status, expire_date, remark, created_at, updated_at)
+        VALUES
+            (#{studentId}, #{courseTypeId}, #{sourceLessonId}, #{leaveRequestId}, #{hours},
+             #{status}, #{expireDate}, #{remark}, NOW(), NOW())
+    </insert>
+
+    <update id="markUsed">
+        UPDATE makeup_credit
+        SET status = 'USED',
+            used_lesson_id = #{usedLessonId},
+            used_at = NOW(),
+            updated_at = NOW()
+        WHERE id = #{id}
+          AND status = 'OPEN'
+    </update>
+
+    <update id="markVoid">
+        UPDATE makeup_credit
+        SET status = 'VOID',
+            remark = #{remark},
+            updated_at = NOW()
+        WHERE id = #{id}
+          AND status = 'OPEN'
+    </update>
+
+    <update id="voidBySource">
+        UPDATE makeup_credit
+        SET status = 'VOID',
+            remark = #{remark},
+            updated_at = NOW()
+        WHERE student_id = #{studentId}
+          AND source_lesson_id = #{sourceLessonId}
+          AND status = 'OPEN'
+    </update>
+
+    <select id="findByUsedLesson" resultMap="MakeupViewMap">
+        <include refid="viewSelect"/>
+        WHERE mc.student_id = #{studentId}
+          AND mc.used_lesson_id = #{usedLessonId}
+        LIMIT 1
+    </select>
+
+    <update id="reopenByUsedLesson">
+        UPDATE makeup_credit
+        SET status = 'OPEN',
+            used_lesson_id = NULL,
+            used_at = NULL,
+            remark = #{remark},
+            updated_at = NOW()
+        WHERE used_lesson_id = #{usedLessonId}
+          AND status = 'USED'
+    </update>
+
+    <update id="voidOpenByStudentAndCourse">
+        UPDATE makeup_credit
+        SET status = 'VOID',
+            remark = #{remark},
+            updated_at = NOW()
+        WHERE student_id = #{studentId}
+          AND course_type_id = #{courseTypeId}
+          AND status = 'OPEN'
+    </update>
+
+</mapper>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thunisoft.course.mapper.ClazzStudentMapper">
+  <select id="listByClazzId" resultType="com.thunisoft.course.dto.ClazzStudentView">
+    SELECT cs.id, cs.clazz_id, cs.student_id, s.name, s.phone,
+           s.status AS student_status, s.total_hours, s.remain_hours,
+           cs.joined_at, cs.left_at, cs.status
+    FROM clazz_student cs
+    JOIN student s ON s.id = cs.student_id
+    WHERE cs.clazz_id = #{clazzId}
+    ORDER BY cs.status ASC, cs.id ASC
+  </select>
+
+  <select id="findByClazzAndStudent" resultType="com.thunisoft.course.entity.ClazzStudent">
+    SELECT * FROM clazz_student WHERE clazz_id = #{clazzId} AND student_id = #{studentId}
+  </select>
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO clazz_student(clazz_id, student_id, joined_at, left_at, status)
+    VALUES (#{clazzId}, #{studentId}, #{joinedAt}, #{leftAt}, #{status})
+  </insert>
+
+  <update id="updateLeft">
+    UPDATE clazz_student SET left_at = #{leftAt}, status = #{status} WHERE id = #{id}
+  </update>
+
+  <update id="rejoin">
+    UPDATE clazz_student SET joined_at = #{joinedAt}, left_at = NULL, status = 'IN' WHERE id = #{id}
+  </update>
+
+  <update id="updateJoinedAt">
+    UPDATE clazz_student SET joined_at = #{joinedAt} WHERE id = #{id}
+  </update>
+
+  <!-- 入班时间后移时，不能把已发生的上课记录甩到入班之前 -->
+  <select id="countAttendanceBefore" resultType="long">
+    SELECT COUNT(*)
+    FROM attendance a
+    JOIN lesson l ON l.id = a.lesson_id
+    WHERE l.clazz_id = #{clazzId}
+      AND a.student_id = #{studentId}
+      AND TIMESTAMP(l.lesson_date, l.start_time) &lt; #{at}
+  </select>
+
+  <!-- 应到名单（D01 时间窗）：joined_at <= at < left_at(或无穷) -->
+  <select id="listStudentIdsAtTime" resultType="long">
+    SELECT cs.student_id
+    FROM clazz_student cs
+    JOIN student s ON s.id = cs.student_id AND s.status = 'ACTIVE'
+    WHERE cs.clazz_id = #{clazzId}
+      AND cs.joined_at &lt;= #{at}
+      AND (cs.left_at IS NULL OR cs.left_at &gt; #{at})
+    ORDER BY cs.student_id
+  </select>
+
+  <select id="listClazzIdsByStudent" resultType="long">
+    SELECT clazz_id FROM clazz_student
+    WHERE student_id = #{studentId} AND left_at IS NULL
+  </select>
+
+  <select id="listClazzIdsByTeacher" resultType="long">
+    SELECT id FROM clazz WHERE teacher_id = #{teacherId}
+  </select>
+
+  <select id="countIn" resultType="int">
+    SELECT COUNT(*) FROM clazz_student WHERE clazz_id = #{clazzId} AND left_at IS NULL
+  </select>
+
+  <select id="listClazzByStudent" resultType="com.thunisoft.course.dto.StudentClazzView">
+    SELECT c.id AS clazz_id,
+           c.name AS clazz_name,
+           c.teacher_id AS teacher_id,
+           t.name AS teacher_name,
+           t.company AS teacher_company,
+           COALESCE(c.deduct_hours, ct.deduct_hours) AS deduct_hours,
+           ct.name AS course_type_name,
+           cs.joined_at AS joined_at
+    FROM clazz_student cs
+    JOIN clazz c ON c.id = cs.clazz_id
+    LEFT JOIN course_type ct ON ct.id = c.course_type_id
+    LEFT JOIN teacher t ON t.id = c.teacher_id
+    WHERE cs.student_id = #{studentId} AND cs.left_at IS NULL
+    ORDER BY c.id
+  </select>
+</mapper>

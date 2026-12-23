@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thunisoft.course.mapper.OperationLogMapper">
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO operation_log(user_id, action, target_type, target_id, detail, created_at)
+    VALUES (#{userId}, #{action}, #{targetType}, #{targetId}, #{detail}, NOW())
+  </insert>
+
+  <select id="listByTarget" resultType="com.thunisoft.course.entity.OperationLog">
+    SELECT * FROM operation_log
+    WHERE target_type = #{targetType} AND target_id = #{targetId}
+    ORDER BY id DESC
+  </select>
+
+  <select id="listRecent" resultType="com.thunisoft.course.entity.OperationLog">
+    SELECT * FROM operation_log ORDER BY id DESC LIMIT #{limit}
+  </select>
+</mapper>

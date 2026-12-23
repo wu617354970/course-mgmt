@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thunisoft.course.mapper.LeaveRequestMapper">
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO leave_request(student_id, clazz_id, lesson_id, start_date, end_date, reason, status, created_at, updated_at)
+    VALUES (#{studentId}, #{clazzId}, #{lessonId}, #{startDate}, #{endDate}, #{reason}, 'PENDING', NOW(), NOW())
+  </insert>
+
+  <select id="findById" resultType="com.thunisoft.course.entity.LeaveRequest">
+    SELECT * FROM leave_request WHERE id = #{id}
+  </select>
+
+  <sql id="viewSelect">
+    SELECT lr.*, s.name AS student_name, c.name AS clazz_name, t.company AS teacher_company,
+           l.lesson_date AS lesson_date, u.username AS reviewer_name
+    FROM leave_request lr
+    LEFT JOIN student s ON s.id = lr.student_id
+    LEFT JOIN clazz c ON c.id = lr.clazz_id
+    LEFT JOIN teacher t ON t.id = c.teacher_id
+    LEFT JOIN lesson l ON l.id = lr.lesson_id
+    LEFT JOIN `user` u ON u.id = lr.reviewer_id
+  </sql>
+
+  <select id="findViewById" resultType="com.thunisoft.course.dto.LeaveView">
+    <include refid="viewSelect"/>
+    WHERE lr.id = #{id}
+  </select>
+
+  <sql id="whereSql">
+    <where>
+      <if test="studentId != null">AND lr.student_id = #{studentId}</if>
+      <if test="teacherId != null">
+        AND EXISTS (
+          SELECT 1 FROM clazz_student cs JOIN clazz c2 ON c2.id = cs.clazz_id
+          WHERE cs.student_id = lr.student_id AND cs.left_at IS NULL AND c2.teacher_id = #{teacherId}
+        )
+      </if>
+      <if test="status != null and status != ''">AND lr.status = #{status}</if>
+    </where>
+  </sql>
+
+  <select id="list" resultType="com.thunisoft.course.dto.LeaveView">
+    <include refid="viewSelect"/>
+    <include refid="whereSql"/>
+    ORDER BY lr.created_at DESC, lr.id DESC
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="count" resultType="long">
+    SELECT COUNT(*) FROM leave_request lr <include refid="whereSql"/>
+  </select>
+
+  <update id="updateStatus">
+    UPDATE leave_request
+    SET status = #{toStatus}, reviewer_id = #{reviewerId},
+        reviewed_at = NOW(), review_remark = #{remark}, updated_at = NOW()
+    WHERE id = #{id} AND status = #{fromStatus}
+  </update>
+
+  <!-- 重复/重叠请假检测（D09）：同一课次，或日期区间重叠 -->
+  <select id="countOverlapping" resultType="long">
+    SELECT COUNT(*) FROM leave_request
+    WHERE student_id = #{studentId}
+      AND status IN ('PENDING','APPROVED')
+      AND (lesson_id = #{lessonId}
+           OR (start_date &lt;= #{endDate} AND end_date &gt;= #{startDate}))
+    <if test="excludeId != null">AND id &lt;&gt; #{excludeId}</if>
+  </select>
+
+  <select id="countApprovedCovering" resultType="long">
+    SELECT COUNT(*) FROM leave_request
+    WHERE student_id = #{studentId}
+      AND status = 'APPROVED'
+      AND #{date} BETWEEN start_date AND end_date
+  </select>
+</mapper>

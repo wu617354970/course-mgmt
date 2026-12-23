@@ -1,0 +1,16 @@
+package com.thunisoft.course.dto;
+
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.Data;
+
+import javax.validation.constraints.NotNull;
+import java.time.LocalDateTime;
+
+/** 修改充值流水的缴费时间，供历史补录使用 */
+@Data
+public class UpdatePaidAtReq {
+    @NotNull(message = "缴费时间不能为空")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    private LocalDateTime paidAt;
+}

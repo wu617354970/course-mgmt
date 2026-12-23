@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thunisoft.course.mapper.CourseTypeMapper">
+  <sql id="whereSql">
+    <where>
+      <if test="q != null and q != ''">
+        AND (name LIKE CONCAT('%', #{q}, '%') OR remark LIKE CONCAT('%', #{q}, '%'))
+      </if>
+      <if test="status != null and status != ''">
+        AND status = #{status}
+      </if>
+    </where>
+  </sql>
+
+  <select id="list" resultType="com.thunisoft.course.entity.CourseType">
+    SELECT * FROM course_type <include refid="whereSql"/>
+    ORDER BY id ASC LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="count" resultType="long">
+    SELECT COUNT(*) FROM course_type <include refid="whereSql"/>
+  </select>
+
+  <select id="findById" resultType="com.thunisoft.course.entity.CourseType">
+    SELECT * FROM course_type WHERE id = #{id}
+  </select>
+
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO course_type(name, deduct_hours, unit_price, remark, status, created_at, updated_at)
+    VALUES (#{name}, #{deductHours}, COALESCE(#{unitPrice}, 0), #{remark}, 'ACTIVE', NOW(), NOW())
+  </insert>
+
+  <update id="update">
+    UPDATE course_type
+    <set>
+      <if test="name != null">name = #{name},</if>
+      <if test="deductHours != null">deduct_hours = #{deductHours},</if>
+      <if test="unitPrice != null">unit_price = #{unitPrice},</if>
+      <if test="remark != null">remark = #{remark},</if>
+      updated_at = NOW()
+    </set>
+    WHERE id = #{id}
+  </update>
+
+  <update id="updateStatus">
+    UPDATE course_type SET status = #{status}, updated_at = NOW() WHERE id = #{id}
+  </update>
+
+  <select id="countByName" resultType="long">
+    SELECT COUNT(*) FROM course_type
+    WHERE name = #{name}
+    <if test="excludeId != null">AND id &lt;&gt; #{excludeId}</if>
+  </select>
+</mapper>
