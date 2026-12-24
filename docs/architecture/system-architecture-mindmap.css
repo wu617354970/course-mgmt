@@ -1,0 +1,270 @@
+/**
+ * @file system-architecture-mindmap.css
+ * @version 1.0.0
+ * @author wuwg <wuwg@thunisoft.com>
+ * @createTime 2026-12-23
+ * @copyright thunisoft fd
+ * @see [jsDoc中文文档]{@link http://www.dba.cn/book/jsdoc/JSDOCKuaiBiaoQianBLOCKTAGS/CONSTRUCTS.html}
+ * @description 课程管理系统架构思维导图样式
+ * @updateTime 2026-12-23
+ */
+
+:root {
+  --fd-ink: #1c2834;
+  --fd-ink-soft: #4a5b6a;
+  --fd-paper: #eef3f6;
+  --fd-panel: #f8fbfc;
+  --fd-line: #c3d0d8;
+  --fd-navy: #1e3a5f;
+  --fd-brass: #8a6a3b;
+  --fd-white: #ffffff;
+  --fd-shadow: 0 10px 28px rgba(28, 40, 52, 0.12);
+  --fd-toolbar-h: 64px;
+  --fd-footer-h: 36px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fd-paper);
+  color: var(--fd-ink);
+  font-family: "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+
+.fd-mindmap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.fd-mindmap__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--fd-toolbar-h);
+  padding: 0 20px;
+  background: var(--fd-navy);
+  color: var(--fd-white);
+  flex-shrink: 0;
+}
+
+.fd-mindmap__brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fd-mindmap__title {
+  margin: 0;
+  font-family: "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.fd-mindmap__subtitle {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+}
+
+.fd-mindmap__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.fd-mindmap__btn {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--fd-white);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.fd-mindmap__btn:hover,
+.fd-mindmap__btn:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+  outline: none;
+}
+
+.fd-mindmap__zoom {
+  min-width: 52px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 12px;
+  text-align: right;
+}
+
+.fd-mindmap__stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  cursor: grab;
+  background-color: var(--fd-paper);
+  background-image:
+    linear-gradient(rgba(30, 58, 95, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 58, 95, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.fd-mindmap__stage--dragging {
+  cursor: grabbing;
+}
+
+.fd-mindmap__world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.fd-mindmap__links {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.fd-mindmap__link {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.fd-mindmap__node {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--fd-white);
+  box-shadow: 0 1px 0 rgba(28, 40, 52, 0.04);
+  color: var(--fd-ink);
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.fd-mindmap__node:hover,
+.fd-mindmap__node:focus-visible {
+  outline: 2px solid var(--fd-brass);
+  outline-offset: 1px;
+}
+
+.fd-mindmap__node--root {
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 16px;
+  border-color: var(--fd-brass);
+  background: var(--fd-navy);
+  color: var(--fd-white);
+  box-shadow: var(--fd-shadow);
+  white-space: normal;
+}
+
+.fd-mindmap__node-title {
+  font-family: "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.fd-mindmap__node-sub {
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.fd-mindmap__node--module {
+  color: var(--fd-white);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fd-mindmap__node--page {
+  border-color: currentColor;
+  background: var(--fd-panel);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fd-mindmap__node--ability {
+  border-color: var(--fd-line);
+  background: var(--fd-white);
+  color: var(--fd-ink-soft);
+  font-size: 11px;
+}
+
+.fd-mindmap__node--formula {
+  border-style: dashed;
+  border-color: currentColor;
+  background: #f4efe6;
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+  padding: 0 8px;
+}
+
+.fd-mindmap__toggle {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  border: 1px solid var(--fd-navy);
+  border-radius: 50%;
+  background: var(--fd-white);
+  color: var(--fd-navy);
+  font-size: 11px;
+  line-height: 14px;
+  text-align: center;
+}
+
+.fd-mindmap__toggle--left {
+  left: -18px;
+}
+
+.fd-mindmap__toggle--right {
+  right: -18px;
+}
+
+.fd-mindmap__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--fd-footer-h);
+  padding: 0 20px;
+  border-top: 1px solid var(--fd-line);
+  background: var(--fd-panel);
+  color: var(--fd-ink-soft);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .fd-mindmap__toolbar {
+    height: auto;
+    padding: 10px 12px;
+    flex-wrap: wrap;
+  }
+
+  .fd-mindmap__title {
+    font-size: 16px;
+  }
+}

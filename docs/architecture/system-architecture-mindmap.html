@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>课程管理系统 · 架构图</title>
+    <!--
+      独立静态页，样式与脚本分离，便于直接用浏览器打开
+    -->
+    <link rel="stylesheet" href="./system-architecture-mindmap.css" />
+  </head>
+  <body>
+    <div class="fd-mindmap">
+      <!--
+        顶部工具栏：展开、收起、重置视图
+      -->
+      <header class="fd-mindmap__toolbar">
+        <div class="fd-mindmap__brand">
+          <h1 class="fd-mindmap__title">课程管理系统</h1>
+          <p class="fd-mindmap__subtitle">架构思维导图 · 业务主链路 + 三角色模块 + 技术分层</p>
+        </div>
+        <div class="fd-mindmap__actions">
+          <button class="fd-mindmap__btn" type="button" id="fdExpandAll">全部展开</button>
+          <button class="fd-mindmap__btn" type="button" id="fdCollapseAll">全部收起</button>
+          <button class="fd-mindmap__btn" type="button" id="fdResetView">重置视图</button>
+          <span class="fd-mindmap__zoom" id="fdZoomLabel">100%</span>
+        </div>
+      </header>
+
+      <!--
+        画布区域：节点与连线都绘制在可平移缩放的世界层
+      -->
+      <main class="fd-mindmap__stage" id="fdStage">
+        <div class="fd-mindmap__world" id="fdWorld">
+          <svg class="fd-mindmap__links" id="fdLinks"></svg>
+        </div>
+      </main>
+
+      <!--
+        底部操作提示
+      -->
+      <footer class="fd-mindmap__footer">
+        <span>拖动画布，滚轮缩放，点击节点可展开或收起下级</span>
+        <span>虚线节点为账本规则与快照口径；打开后默认展开全部层级</span>
+      </footer>
+    </div>
+    <script src="./system-architecture-mindmap-data.js"></script>
+    <script src="./system-architecture-mindmap.js"></script>
+  </body>
+</html>
